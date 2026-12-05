@@ -1,7 +1,9 @@
 {
   "mode": "open",
   "devices": {
-    "blocked": [],
+    "blocked": [
+      "2452-7ED1-74CF"
+    ],
     "allowed": []
   },
   "expireAt": "",
@@ -12,5 +14,5 @@
     "transfer": true,
     "contract": true
   },
-  "message": "本版本暂不可用，请联系管理员。"
+  "message": "暂时无法使用"
 }
