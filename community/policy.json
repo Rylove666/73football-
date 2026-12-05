@@ -1,0 +1,12 @@
+{
+  "mode": "open",
+  "blocked": [],
+  "allowed": [],
+  "features": {
+    "money": true,
+    "youth": true,
+    "transfer": true,
+    "contract": true
+  },
+  "message": "本版本暂不可用，请联系管理员。"
+}
