@@ -1,7 +1,11 @@
 {
   "mode": "open",
-  "blocked": [],
-  "allowed": [],
+  "devices": {
+    "blocked": [],
+    "allowed": []
+  },
+  "expireAt": "",
+  "minVersionCode": 0,
   "features": {
     "money": true,
     "youth": true,
