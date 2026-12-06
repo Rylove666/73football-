@@ -1,8 +1,8 @@
 {
-  "version": "21.3b",
-  "size": 332666,
-  "sha256": "1b8f10a437300e93abe4dc3ea35619deab8d5bb790b0e5d2ef66695ae45a9011",
-  "note": "修正 CDN 缓存：按提交号取页面",
-  "at": "2026-12-06 15:39:05",
-  "commit": "fd430f2ccf5d01496f8048fa1350bf2a94a3e4d2"
+  "version": "21.5-sec",
+  "size": 335639,
+  "sha256": "24520a8ce24830c0c08fc2ee240a9f8749903fd41bc2c152145f07f02b4091e9",
+  "note": "安全补丁：坏档净化（null 行/半截阵容/缺 player_list）+ 体检降级不抛错",
+  "at": "2026-12-06 16:27:02",
+  "commit": "3d785f84e2ed544b228297cc19da2d3c594bee42"
 }
