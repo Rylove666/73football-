@@ -432,7 +432,7 @@
   if (window.__ML73_V141__) return;
   window.__ML73_V141__ = true;
 
-  var VERSION = '21.3';
+  var VERSION = '14.3';
   try { window.__ML73_VER__ = VERSION; } catch (e) { }
   var CHANNEL = 'https://4mnjurrvd0ghe.doubao.link/app/app_17kaz7n2yxu/';
   var MANIFEST = 'manifest.json';
@@ -3707,19 +3707,20 @@
     });
   }
 
-  function pageUrl(ver) {
-    // 优先 jsDelivr（小文件、国内快），失败换 GitHub raw 走 netAsync
+  function pageUrl(ver, commit) {
+    // 用提交号做 ref：URL 唯一，CDN 不会把旧页面缓存回来
+    var ref = commit || 'main';
     var p = 'page/index.html';
-    return 'https://gcore.jsdelivr.net/gh/' + repo() + '@main/' + p + '?v=' + encodeURIComponent(ver);
+    return 'https://gcore.jsdelivr.net/gh/' + repo() + '@' + ref + '/' + p;
   }
 
   function localVer() {
     try { return (has('pageVersion') && bridge().pageVersion()) || localStorage.getItem('73ml.pageVer') || ''; } catch (e) { return ''; }
   }
 
-  function applyBundle(ver) {
+  function applyBundle(ver, commit) {
     toast('正在下载页面补丁…');
-    W.mlNet('GET', pageUrl(ver), '', '', '', '').then(function (html) {
+    W.mlNet('GET', pageUrl(ver, commit), '', '', '', '').then(function (html) {
       if (!html || html.length < 5000) { toast('补丁下载失败'); return; }
       if (!has('installPage')) { toast('当前版本不支持轻量更新（需要 21.2 以上）'); return; }
       var ok = false;
@@ -3746,10 +3747,10 @@
         if (manual) {
           if (confirm('发现页面补丁 ' + remote + '（' + (obj.note || '小更新') + '）\n\n' +
             '大小约 ' + (obj.size ? Math.round(obj.size / 1024) + ' KB' : '很小') + '，不需要重装 APK。\n\n立即更新？')) {
-            applyBundle(remote);
+            applyBundle(remote, obj.commit);
           }
         } else {
-          applyBundle(remote);
+          applyBundle(remote, obj.commit);
         }
       } else if (manual) {
         toast('页面已是最新（' + mine + '）');
