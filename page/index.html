@@ -432,7 +432,7 @@
   if (window.__ML73_V141__) return;
   window.__ML73_V141__ = true;
 
-  var VERSION = '21.2';
+  var VERSION = '21.3';
   try { window.__ML73_VER__ = VERSION; } catch (e) { }
   var CHANNEL = 'https://4mnjurrvd0ghe.doubao.link/app/app_17kaz7n2yxu/';
   var MANIFEST = 'manifest.json';
@@ -2528,7 +2528,10 @@
     if (!base || !b || typeof b.netAsync !== 'function') { cb(null); return; }
     var code = myDeviceCode();
     if (!code) { cb(null); return; }
-    mlNet('POST', base + '/api/verify', '', JSON.stringify({ code: code })).then(function (txt) {
+    var _ver = '', _page = '';
+    try { _ver = appVer(); } catch (e) { }
+    try { _page = (has('pageVersion') && bridge().pageVersion()) || localStorage.getItem('73ml.pageVer') || ''; } catch (e) { }
+    mlNet('POST', base + '/api/verify', '', JSON.stringify({ code: code, ver: _ver, page: _page })).then(function (txt) {
       var j = null;
       try { j = JSON.parse(txt); } catch (e) { j = null; }
       if (!j || typeof j.ok !== 'boolean') {
@@ -2656,6 +2659,10 @@
       '<div class="note">默认<b>关闭</b>：策略只提示不限制。确认规则没问题再打开，打开后未授权设备会被锁成只读。</div>' +
       '<div class="row-actions"><button class="btn" id="ml73EnforceOn" type="button">启用</button>' +
       '<button class="btn primary" id="ml73EnforceOff" type="button">关闭</button></div>' +
+      '<div class="card-h" style="margin-top:14px"><h3>👥 在线设备</h3><span class="tip" id="ml73OnlineTip">需要授权服务器</span></div>' +
+      '<div class="row-actions"><button class="btn primary" id="ml73OnlineRefresh" type="button">刷新</button></div>' +
+      '<div class="note" id="ml73OnlineStats">—</div>' +
+      '<div class="note" id="ml73OnlineList" style="white-space:pre-wrap"></div>' +
       '<div class="card-h" style="margin-top:14px"><h3>🧪 测试模式</h3><span class="tip" id="ml73TestTip">—</span></div>' +
       '<div class="note">打开后，限制只会弹提示、不会真的锁住界面。调试策略时先开着。</div>' +
       '<div class="row-actions"><button class="btn" id="ml73TestOn" type="button">开启</button>' +
@@ -2814,6 +2821,52 @@
       });
     });
 
+    function fmtTime(ts) {
+      if (!ts) return '—';
+      try {
+        var d = new Date(ts);
+        var diff = Math.floor((Date.now() - ts) / 1000);
+        if (diff < 60) return '刚刚';
+        if (diff < 3600) return Math.floor(diff / 60) + ' 分钟前';
+        if (diff < 86400) return Math.floor(diff / 3600) + ' 小时前';
+        return d.getMonth() + 1 + '月' + d.getDate() + '日';
+      } catch (e) { return '—'; }
+    }
+
+    function loadOnline() {
+      var base = apiBase(), sec = adminSecret();
+      var b = window.AndroidBridge;
+      if (!base) { $('ml73OnlineStats').textContent = '先在下面「授权服务器」里填地址'; return; }
+      if (!sec) { $('ml73OnlineStats').textContent = '需要管理密码才能看'; return; }
+      if (!b || typeof b.netAsync !== 'function') { $('ml73OnlineStats').textContent = '当前环境不支持'; return; }
+      $('ml73OnlineStats').textContent = '读取中…';
+      mlNet('GET', base + '/api/admin/stats', '', '', 'X-Admin-Secret', sec).then(function (txt) {
+        var j = null;
+        try { j = JSON.parse(txt); } catch (e) { }
+        if (!j || !j.ok) { $('ml73OnlineStats').textContent = '读取失败：' + String(txt).slice(0, 60); return; }
+        $('ml73OnlineTip').textContent = '在线 ' + j.online + ' 台';
+        $('ml73OnlineStats').textContent =
+          '在线（5 分钟内）：' + j.online + ' 台\n' +
+          '活跃（30 分钟内）：' + j.online30 + ' 台\n' +
+          '今日使用：' + j.today + ' 台\n' +
+          '登记总数：' + j.total + ' 台\n' +
+          '已禁用：' + j.blocked + ' · 已到期：' + j.expired;
+        return mlNet('GET', base + '/api/admin/devices', '', '', 'X-Admin-Secret', sec);
+      }).then(function (txt2) {
+        if (!txt2) return;
+        var j2 = null;
+        try { j2 = JSON.parse(txt2); } catch (e) { }
+        if (!j2 || !j2.ok || !j2.devices) return;
+        if (!j2.devices.length) { $('ml73OnlineList').textContent = '还没有设备登记'; return; }
+        $('ml73OnlineList').textContent = '设备码 · 状态 · 最后在线 · 版本\n' +
+          j2.devices.slice(0, 40).map(function (d) {
+            var st = d.blocked ? '已禁用' : (d.expireAt && Date.now() > d.expireAt ? '已到期' : '正常');
+            return d.code + ' · ' + st + ' · ' + fmtTime(d.lastSeen) + (d.lastVer ? ' · ' + d.lastVer : '');
+          }).join('\n');
+      });
+    }
+    $('ml73OnlineRefresh').addEventListener('click', loadOnline);
+
     function markTest(on) {
       $('ml73TestOn').classList.toggle('primary', on);
       $('ml73TestOff').classList.toggle('primary', !on);
@@ -2857,6 +2910,15 @@
       toast('已解除本机限制');
       initPolicy();
     });
+
+    var onlineLoaded = false;
+    setInterval(function () {
+      var role = '';
+      try { role = localStorage.getItem('73ml.adminRole') || ''; } catch (e) { }
+      var visible = (role === 'owner' || role === 'admin') && c.style.display !== 'none';
+      if (visible && !onlineLoaded) { onlineLoaded = true; try { loadOnline(); } catch (e) { } }
+      if (!visible) onlineLoaded = false;
+    }, 1500);
 
     syncRole();
     setInterval(syncRole, 1200);
