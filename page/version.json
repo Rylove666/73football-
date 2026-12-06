@@ -1,7 +1,8 @@
 {
-  "version": "21.3",
-  "size": 332622,
-  "sha256": "608e74b83c465a40570a4618aa6b9b594456bea753bfa1facacf84b320a13a7c",
-  "note": "管理后台在线设备面板",
-  "at": "2026-12-06 15:37:40"
+  "version": "21.3b",
+  "size": 332666,
+  "sha256": "1b8f10a437300e93abe4dc3ea35619deab8d5bb790b0e5d2ef66695ae45a9011",
+  "note": "修正 CDN 缓存：按提交号取页面",
+  "at": "2026-12-06 15:39:05",
+  "commit": "fd430f2ccf5d01496f8048fa1350bf2a94a3e4d2"
 }
