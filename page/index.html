@@ -432,7 +432,7 @@
   if (window.__ML73_V141__) return;
   window.__ML73_V141__ = true;
 
-  var VERSION = '14.3';
+  var VERSION = '21.5';
   try { window.__ML73_VER__ = VERSION; } catch (e) { }
   var CHANNEL = 'https://4mnjurrvd0ghe.doubao.link/app/app_17kaz7n2yxu/';
   var MANIFEST = 'manifest.json';
@@ -545,6 +545,10 @@
   window.renderAll = function () {
     var failed = [];
     var self = this, args = arguments;
+    try {
+      var st = window.__73ML__ && window.__73ML__.state;
+      if (st && st.doc) sanitizeDoc(st.doc);
+    } catch (e) { }
     if (typeof renderAllPrev === 'function') {
       try {
         renderAllPrev.apply(self, args);
@@ -566,6 +570,61 @@
     }
     if (!failed.length) hideTip();
   };
+
+
+  /* ---------------- 2.5 数据净化 ----------------
+     坏档常见形态：球员表里有 null/短行、阵容 JSON 半截、阵容缺 player_list。
+     这些会让页面自带的函数（不是我们包装过的那些）直接抛错，所以在入口处先修干净。 */
+  function sanitizeDoc(d) {
+    if (!d || !d.tables) return d;
+    var fixed = [];
+
+    // 球员表：只留「数组且至少 3 列」的行
+    var gp = d.tables.gameplayers;
+    if (gp && Array.isArray(gp.rows)) {
+      var before = gp.rows.length;
+      gp.rows = gp.rows.filter(function (r) { return Array.isArray(r) && r.length >= 3; });
+      if (gp.rows.length !== before) fixed.push('清掉不可用的球员行 ' + (before - gp.rows.length) + ' 条');
+    }
+
+    // 阵容表：JSON 坏掉或没有 player_list 时，补一个空阵容
+    var sq = d.tables.squads;
+    if (sq && Array.isArray(sq.rows) && sq.rows.length) {
+      var row = sq.rows[0];
+      var obj = null;
+      if (Array.isArray(row) && typeof row[1] === 'string') {
+        try { obj = JSON.parse(row[1]); } catch (e) { obj = null; }
+      } else if (Array.isArray(row) && row[1] && typeof row[1] === 'object') {
+        obj = row[1];
+      }
+      if (!obj || typeof obj !== 'object') {
+        obj = { squad_data: { player_list: [] } };
+        fixed.push('阵容 JSON 已损坏，已重置为空阵容');
+      } else if (!obj.squad_data || typeof obj.squad_data !== 'object') {
+        obj.squad_data = { player_list: [] };
+        fixed.push('阵容缺少 squad_data，已补空');
+      } else if (!Array.isArray(obj.squad_data.player_list)) {
+        obj.squad_data.player_list = [];
+        fixed.push('阵容缺少 player_list，已补空');
+      }
+      if (Array.isArray(row)) row[1] = JSON.stringify(obj);
+      else sq.rows[0] = [0, JSON.stringify(obj)];
+    }
+
+    // meta 里的字符串字段保持字符串（有些坏档存成了数字/对象）
+    Object.keys(d.meta || {}).forEach(function (k) {
+      var v = d.meta[k];
+      if (v && typeof v === 'object') {
+        try { d.meta[k] = JSON.stringify(v); fixed.push('meta.' + k + ' 由对象转成字符串'); } catch (e) { }
+      } else if (typeof v === 'number' || typeof v === 'boolean') {
+        d.meta[k] = String(v);
+        fixed.push('meta.' + k + ' 由 ' + typeof v + ' 转成字符串');
+      }
+    });
+
+    return fixed;
+  }
+  window.__ml73SanitizeDoc = sanitizeDoc;
 
   /* ---------------- 3. 载入：区分「文件解析失败」与「渲染失败」 ---------------- */
   var loadPrev = window.loadFile;
@@ -794,7 +853,18 @@
   var auditPrev = window.mlAuditMaps;
   if (typeof auditPrev === 'function') {
     window.mlAuditMaps = function (d) {
-      var r = auditPrev.call(this, d);
+      var r;
+      try {
+        r = auditPrev.call(this, d);
+      } catch (e) {
+        // 阵容表/球员表坏掉时，原始体检会直接抛错——这里降级成「一条问题」
+        var msg = (e && e.message) || String(e);
+        return {
+          issues: [{ level: 'bad', text: '存档结构损坏，无法完成名册体检：' + msg }],
+          team: String(((d || {}).summary || {}).team || ''),
+          list: []
+        };
+      }
       if (!r || !Array.isArray(r.issues)) return r;
       // 「首发标记」这项在真实存档里没有可靠数据源（_iml_role 只标了一部分人，
       // squad_gameplan.formation 也不是 11 人名单），继续检查只会天天误报，直接去掉。
