@@ -432,7 +432,7 @@
   if (window.__ML73_V141__) return;
   window.__ML73_V141__ = true;
 
-  var VERSION = '21.9';
+  var VERSION = '21.10';
   try { window.__ML73_VER__ = VERSION; } catch (e) { }
   var CHANNEL = 'https://4mnjurrvd0ghe.doubao.link/app/app_17kaz7n2yxu/';
   var MANIFEST = 'manifest.json';
@@ -1161,6 +1161,40 @@
   }
 
 
+
+  /* ---------------- 10.5 名字兜底 ----------------
+     存档里的球员行经常没有 name 字段（只有 id/能力值），
+     但 meta.iml_world*（还有 iml_world_lg_*）里有 card → 名字 的映射。
+     按卡号把名字补回来，阵容就不会显示成空白。 */
+  var NAME_INDEX = new WeakMap();
+  function worldNameIndex(d) {
+    if (NAME_INDEX.has(d)) return NAME_INDEX.get(d);
+    var map = Object.create(null);
+    Object.keys(d.meta || {}).forEach(function (k) {
+      if (k.indexOf('iml_world') !== 0) return;
+      var o;
+      try { o = JSON.parse(d.meta[k]); } catch (e) { return; }
+      var players = (o && o.players) || {};
+      Object.keys(players).forEach(function (pid) {
+        var rec = players[pid];
+        if (!rec || typeof rec !== 'object') return;
+        var nm = rec.name;
+        if (typeof nm !== 'string' || !nm.trim()) return;
+        var cn = /[\u4e00-\u9fa5]/.test(nm);
+        var put = function (key) {
+          var old = map[key];
+          // 中文名优先：已经有中文就不再被英文覆盖
+          if (!old || (cn && !/[\u4e00-\u9fa5]/.test(old))) map[key] = nm.trim();
+        };
+        if (rec.card != null) put(String(rec.card));
+        put('p:' + pid);
+      });
+    });
+    NAME_INDEX.set(d, map);
+    return map;
+  }
+  window.__ml73WorldNames = worldNameIndex;
+
   /* ---------------- 11. 坏行容错 ----------------
      存档里只要有一行球员 JSON 坏掉，squadPlayers() 就会整体抛错，
      于是球员列表、体检、CSV、导出、签入体检全挂。这里改成跳过坏行。 */
@@ -1181,12 +1215,23 @@
       var params = p.parameters || [];
       var saved = '';
       try { saved = typeof nameOf === 'function' ? nameOf(p) : ''; } catch (e2) { saved = ''; }
+      if (!saved) {
+        // 存档没名字：按卡号去世界库找
+        try {
+          var idx = worldNameIndex(d);
+          saved = idx[String(id)] || idx['p:' + String(id)] || '';
+          if (!saved && p && p.gameplayer_id) {
+            saved = idx[String(p.gameplayer_id.card || '')] || '';
+          }
+        } catch (e3) { saved = ''; }
+      }
       var note = '';
       try { note = typeof noteName === 'function' ? noteName(id) : ''; } catch (e2) { note = ''; }
       out.push({
         id: id,
         num: e.uniform_number,
-        name: saved,
+        // 备注名优先：存档只有英文名（或没名字）时，自己填的中文名就是主名字
+        name: (note && String(note).trim()) || saved,
         note: note,
         hasName: !!saved,
         ovr: p._overall,
