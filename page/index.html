@@ -432,7 +432,7 @@
   if (window.__ML73_V141__) return;
   window.__ML73_V141__ = true;
 
-  var VERSION = '21.6';
+  var VERSION = '21.7';
   try { window.__ML73_VER__ = VERSION; } catch (e) { }
   var CHANNEL = 'https://4mnjurrvd0ghe.doubao.link/app/app_17kaz7n2yxu/';
   var MANIFEST = 'manifest.json';
@@ -3879,236 +3879,103 @@
   else init();
 })();
 
-/* ================= V22：青训概率 · 终极版 ================= */
+
+/* ================= V22：在线版入口 ================= */
 (function () {
   'use strict';
   var W = window;
   function $(id) { return document.getElementById(id); }
+  function bridge() { try { return W.AndroidBridge || null; } catch (e) { return null; } }
   function toast(t) {
     var el = $('ml73Toast');
     if (!el) { el = document.createElement('div'); el.id = 'ml73Toast'; el.className = 'ml73-toast'; document.body.appendChild(el); }
     el.textContent = t; el.classList.add('on');
-    clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('on'); }, 2600);
-  }
-  function doc() {
-    try { return (W.__73ML__ && W.__73ML__.state && W.__73ML__.state.doc) || null; } catch (e) { return null; }
+    clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('on'); }, 2400);
   }
 
-  // 与页面里的 TIER_BANDS 保持一致
-  var BANDS = [
-    { key: 'T2', label: '普通', lo: 0, hi: 139 },
-    { key: 'T3', label: '优秀', lo: 140, hi: 154 },
-    { key: 'T4', label: '精英', lo: 155, hi: 169 },
-    { key: 'T5', label: '史诗', lo: 170, hi: 184 },
-    { key: 'T6', label: '传奇', lo: 185, hi: 200 }
-  ];
-  var PRESETS = {
-    balance: [20, 30, 30, 15, 5],
-    top: [0, 10, 30, 40, 20],
-    legend: [0, 0, 0, 20, 80],
-    legendonly: [0, 0, 0, 0, 100]
-  };
-  var lastSnap = null, lastScope = 'pool';
-
-  function odds(scope) {
-    var d = doc();
-    if (!d) return null;
-    try {
-      var o = W.youthOddsOf(d, scope);
-      if (o && o.total) { o._scope = scope; return o; }
-    } catch (e) { }
-    // 某些存档缺 pool 统计依赖（poolTierCounts 不可用），退回全库
-    if (scope !== 'all') {
-      try {
-        var o2 = W.youthOddsOf(d, 'all');
-        if (o2) { o2._scope = 'all'; o2._fallback = true; return o2; }
-      } catch (e2) { }
+  var LINKS = [
+    {
+      id: 'web-new',
+      title: '73ML 在线版',
+      desc: '网页版存档修改器（新版），支持 .imlsave / .save / .json / .gz',
+      url: 'https://4mnk4errq1335.doubao.link/app/app_17kb1c41x0x'
+    },
+    {
+      id: 'web-old',
+      title: '73ML 在线版（旧）',
+      desc: '之前那套线上页面，接口不变',
+      url: 'https://4mnjurrvd0ghe.doubao.link/app/app_17kaz7n2yxu'
     }
-    return null;
+  ];
+
+  function openUrl(u) {
+    var b = bridge();
+    if (b && typeof b.openExternal === 'function') {
+      try { b.openExternal(u); toast('已用浏览器打开'); return; } catch (e) { }
+    }
+    if (b && typeof b.openUrl === 'function') {
+      try { b.openUrl(u); toast('已打开'); return; } catch (e) { }
+    }
+    try { W.open(u, '_blank'); toast('已在新窗口打开'); } catch (e) { toast('打开失败：' + u); }
   }
 
-  function percent(counts) {
-    var total = counts.reduce(function (a, b) { return a + b; }, 0) || 1;
-    return counts.map(function (n) { return Math.round(n * 1000 / total) / 10; });
+  function copyUrl(u) {
+    var b = bridge();
+    if (b && typeof b.copyText === 'function') {
+      try { b.copyText(u); toast('链接已复制'); return; } catch (e) { }
+    }
+    try { if (navigator.clipboard) navigator.clipboard.writeText(u); toast('链接已复制'); } catch (e) { toast('复制失败：' + u); }
   }
 
-  function bar(counts) {
-    var pct = percent(counts);
-    return counts.map(function (n, i) {
-      var b = BANDS[i];
-      var w = Math.max(1, Math.round(pct[i]));
-      return b.key + ' ' + b.label + '：' + n + ' 人（' + pct[i] + '%）';
-    }).join('\n');
-  }
-
-  function expectedPa(counts) {
-    var total = counts.reduce(function (a, b) { return a + b; }, 0) || 1;
-    var sum = 0;
-    counts.forEach(function (n, i) {
-      var b = BANDS[i];
-      sum += n * ((b.lo + b.hi) / 2);
-    });
-    return Math.round(sum / total);
-  }
-
-  function buildPanel() {
-    if ($('ml73OddsCard')) return;
+  function build() {
+    if ($('ml73WebCard')) return;
     var host = document.querySelector('main');
     if (!host) return;
 
     var c = document.createElement('section');
     c.className = 'card';
-    c.id = 'ml73OddsCard';
-    var inputs = BANDS.map(function (b, i) {
-      return '<div class="field" style="flex:1;min-width:88px"><label>' + b.key + ' ' + b.label +
-        '<span class="unit">' + b.lo + '-' + b.hi + '</span></label>' +
-        '<input type="number" id="ml73OddsIn' + i + '" min="0" max="100" step="1" value="0"></div>';
-    }).join('');
+    c.id = 'ml73WebCard';
+    c.innerHTML = '<div class="card-h"><h3>🌐 在线版入口</h3><span class="tip">同一套存档格式</span></div>' +
+      LINKS.map(function (l) {
+        return '<div class="note" style="margin-top:10px"><b>' + l.title + '</b>　' + l.desc + '</div>' +
+          '<div class="note" id="' + l.id + 'Url" style="font-size:11px;word-break:break-all;opacity:.75">' + l.url + '</div>' +
+          '<div class="row-actions" style="margin-top:6px">' +
+          '<button class="btn primary" data-open="' + l.id + '" type="button">打开</button>' +
+          '<button class="btn ghost" data-copy="' + l.id + '" type="button">复制链接</button></div>';
+      }).join('') +
+      '<div class="note" style="margin-top:12px">提示：在线版和本 App 读写同一种 .imlsave，改完在任意一边导出都能用。</div>';
 
-    c.innerHTML =
-      '<div class="card-h"><h3>🎲 青训概率 · 终极版</h3><span class="tip" id="ml73OddsTip">先载入存档</span></div>' +
-      '<div class="note">概率作用在<b>还没出货的青训候选人</b>的 PA 上：调完下一次抽签池子就变了。' +
-      '不是改游戏里的隐藏倍率（存档没这个字段），而是直接决定池子里有多少高潜。</div>' +
-      '<div class="row-actions" style="margin-top:10px">' +
-      '<select id="ml73OddsScope" style="flex:1">' +
-      '<option value="pool">本季青训池（未出货）</option>' +
-      '<option value="rest">池子之外的年轻球员</option>' +
-      '<option value="all">全部球员库（影响所有球队，慎用）</option></select>' +
-      '<button class="btn" id="ml73OddsRefresh" type="button">刷新统计</button></div>' +
-      '<div class="note" id="ml73OddsNow" style="margin-top:10px">—</div>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' + inputs + '</div>' +
-      '<div class="row-actions" style="margin-top:8px">' +
-      '<button class="btn small" data-p="balance" type="button">均衡</button>' +
-      '<button class="btn small" data-p="top" type="button">顶级池</button>' +
-      '<button class="btn small" data-p="legend" type="button">传奇池</button>' +
-      '<button class="btn small" data-p="legendonly" type="button">全传奇</button></div>' +
-      '<div class="row-actions" style="margin-top:10px">' +
-      '<button class="btn primary" id="ml73OddsApply" type="button">应用概率</button>' +
-      '<button class="btn ghost" id="ml73OddsUndo" type="button">撤销上一次</button></div>' +
-      '<div class="note" id="ml73OddsResult" style="margin-top:10px">—</div>';
-
-    var anchor = null;
-    [].forEach.call(host.querySelectorAll('.card'), function (el) {
-      var h = el.querySelector('h3');
-      if (h && String(h.textContent).indexOf('青训') >= 0 && !anchor) anchor = el;
-    });
     try {
+      var anchor = $('ml73RepairCard');
       if (anchor && anchor.parentNode) anchor.insertAdjacentElement('afterend', c);
       else host.appendChild(c);
     } catch (e) { host.appendChild(c); }
 
-    function readCounts() {
-      var o = odds(lastScope);
-      return o ? o.counts : [0, 0, 0, 0, 0];
-    }
-
-    function paint() {
-      if (!doc()) { $('ml73OddsTip').textContent = '先载入存档'; $('ml73OddsNow').textContent = '—'; return; }
-      var o = odds(lastScope);
-      if (!o) { $('ml73OddsTip').textContent = '统计不可用'; $('ml73OddsNow').textContent = '这个存档拿不到候选人统计，换「全部球员库」试试'; return; }
-      if (o._fallback) { $('ml73OddsScope').value = o._scope; lastScope = o._scope; }
-      var pct = percent(o.counts);
-      $('ml73OddsTip').textContent = o.total + ' 名候选人';
-      $('ml73OddsNow').textContent = '当前分布（期望 PA ' + expectedPa(o.counts) + '）\n' + bar(o.counts) +
-        (o.unknown ? '\n（另有 ' + o.unknown + ' 人没有 PA 数据）' : '');
-      // 输入框默认填当前比例
-      pct.forEach(function (p, i) {
-        var el = $('ml73OddsIn' + i);
-        if (el && !el.dataset.touched) el.value = Math.round(p);
+    [].forEach.call(c.querySelectorAll('[data-open]'), function (btn) {
+      btn.addEventListener('click', function () {
+        var l = LINKS.filter(function (x) { return x.id === btn.getAttribute('data-open'); })[0];
+        if (l) openUrl(l.url);
       });
-    }
-
-    function applyPreset(name) {
-      var p = PRESETS[name];
-      if (!p) return;
-      p.forEach(function (v, i) { var el = $('ml73OddsIn' + i); if (el) { el.value = v; delete el.dataset.touched; } });
-      toast('已套用预设，点「应用概率」生效');
-    }
-
-    function doApply() {
-      var d = doc();
-      if (!d) { toast('先载入存档'); return; }
-      var probs = BANDS.map(function (b, i) {
-        var el = $('ml73OddsIn' + i);
-        return Math.max(0, Number(el && el.value) || 0);
+    });
+    [].forEach.call(c.querySelectorAll('[data-copy]'), function (btn) {
+      btn.addEventListener('click', function () {
+        var l = LINKS.filter(function (x) { return x.id === btn.getAttribute('data-copy'); })[0];
+        if (l) copyUrl(l.url);
       });
-      var sum = probs.reduce(function (a, b) { return a + b; }, 0);
-      if (sum <= 0) { toast('至少给一档非零概率'); return; }
-      // 归一化到 100
-      probs = probs.map(function (v) { return v * 100 / sum; });
-      try {
-        lastScope = $('ml73OddsScope').value || lastScope;
-        var r = W.youthOddsApply(d, probs, lastScope);
-        lastSnap = r.snap;
-        $('ml73OddsResult').textContent = '已改 ' + r.changed + ' 人（共 ' + r.total + ' 名候选人 · 范围 ' + lastScope + '）\n' +
-          '新的期望 PA：' + expectedPa(r.counts) + '\n' + bar(r.counts);
-        try { if (W.touch) W.touch(); } catch (e) { }
-        try { if (W.renderAll) W.renderAll(); } catch (e) { }
-        // 输入框同步成实际比例
-        percent(r.counts).forEach(function (p, i) {
-          var el = $('ml73OddsIn' + i);
-          if (el) { el.value = Math.round(p); delete el.dataset.touched; }
-        });
-        toast('概率已应用，记得导出保存');
-        paint();
-      } catch (e) {
-        $('ml73OddsResult').textContent = '应用失败：' + (e.message || e);
-      }
-    }
-
-    function doUndo() {
-      var d = doc();
-      if (!d || !lastSnap || !lastSnap.length) { toast('没有可撤销的改动'); return; }
-      try {
-        var n = W.youthOddsUndo(d, lastSnap);
-        lastSnap = null;
-        $('ml73OddsResult').textContent = '已撤销 ' + n + ' 人的 PA';
-        try { if (W.touch) W.touch(); } catch (e) { }
-        try { if (W.renderAll) W.renderAll(); } catch (e) { }
-        paint();
-        toast('已撤销');
-      } catch (e) { toast('撤销失败：' + (e.message || e)); }
-    }
-
-    BANDS.forEach(function (b, i) {
-      var el = $('ml73OddsIn' + i);
-      if (el) el.addEventListener('input', function () { el.dataset.touched = '1'; });
     });
-    [].forEach.call(c.querySelectorAll('[data-p]'), function (btn) {
-      btn.addEventListener('click', function () { applyPreset(btn.getAttribute('data-p')); });
+    // 长按链接也能复制
+    LINKS.forEach(function (l) {
+      var el = $(l.id + 'Url');
+      if (!el) return;
+      var timer = null;
+      el.addEventListener('touchstart', function () { timer = setTimeout(function () { copyUrl(l.url); }, 600); }, { passive: true });
+      ['touchend', 'touchmove', 'touchcancel'].forEach(function (ev) {
+        el.addEventListener(ev, function () { if (timer) { clearTimeout(timer); timer = null; } }, { passive: true });
+      });
     });
-    $('ml73OddsRefresh').addEventListener('click', function () { paint(); toast('已刷新'); });
-    $('ml73OddsScope').addEventListener('change', function () {
-      lastScope = $('ml73OddsScope').value;
-      BANDS.forEach(function (b, i) { var el = $('ml73OddsIn' + i); if (el) delete el.dataset.touched; });
-      paint();
-    });
-    $('ml73OddsApply').addEventListener('click', doApply);
-    $('ml73OddsUndo').addEventListener('click', doUndo);
-
-    setTimeout(paint, 400);
-    W.mlOddsPaint = paint;
-
-    // 载入/切换存档后自动刷新统计（renderAll 每次都会调用）
-    if (!W.__ml73OddsHook) {
-      W.__ml73OddsHook = true;
-      var rp = W.renderAll;
-      W.renderAll = function () {
-        var out = rp.apply(this, arguments);
-        setTimeout(function () {
-          try { if (W.mlOddsPaint) W.mlOddsPaint(); } catch (e) { }
-        }, 60);
-        return out;
-      };
-    }
   }
 
-  function init() {
-    try { buildPanel(); } catch (e) {
-      W.__ml73OddsErr = String((e && e.stack) || e);
-      try { console.error('青训概率面板构建失败', e); } catch (e2) { }
-    }
-  }
+  function init() { try { build(); } catch (e) { } }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
