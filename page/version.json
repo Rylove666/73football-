@@ -1,8 +1,8 @@
 {
-  "version": "21.6",
-  "size": 345547,
-  "sha256": "2cc324cb5dacb460b745e0f4c193f7d919ff34607d82f2b18464b06ff4e7610e",
-  "note": "青训概率终极版：可调五档出货概率、预设、撤销",
-  "at": "2026-12-06 16:37:29",
-  "commit": "14307808112b9d3e8434179bd2ccdce2cdbb827d"
+  "version": "21.7",
+  "size": 339892,
+  "sha256": "e108c19c7634ce3ca86f441c8823b705f1a8e96d0d5cfe5ad8da6e91bbf17e5b",
+  "note": "删除青训概率面板；新增在线版入口",
+  "at": "2026-12-11 22:11:48",
+  "commit": "bdd71fb4a8ca5c26e33ce3b44f1b45de32a6dd22"
 }
