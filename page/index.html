@@ -432,7 +432,7 @@
   if (window.__ML73_V141__) return;
   window.__ML73_V141__ = true;
 
-  var VERSION = '21.7';
+  var VERSION = '21.8';
   try { window.__ML73_VER__ = VERSION; } catch (e) { }
   var CHANNEL = 'https://4mnjurrvd0ghe.doubao.link/app/app_17kaz7n2yxu/';
   var MANIFEST = 'manifest.json';
@@ -3946,8 +3946,9 @@
       '<div class="note" style="margin-top:12px">提示：在线版和本 App 读写同一种 .imlsave，改完在任意一边导出都能用。</div>';
 
     try {
-      var anchor = $('ml73RepairCard');
-      if (anchor && anchor.parentNode) anchor.insertAdjacentElement('afterend', c);
+      var hero = $('ml73Hero');
+      if (hero && hero.parentNode) hero.insertAdjacentElement('afterend', c);
+      else if (host.firstChild) host.insertBefore(c, host.firstChild);
       else host.appendChild(c);
     } catch (e) { host.appendChild(c); }
 
@@ -3975,7 +3976,93 @@
     });
   }
 
-  function init() { try { build(); } catch (e) { } }
+  function topbarEntry() {
+    if ($('ml73WebBtn')) return;
+    var bar = document.querySelector('.sk-topbar, .topbar, header .bar, header');
+    if (!bar) return;
+    var b = document.createElement('button');
+    b.id = 'ml73WebBtn';
+    b.type = 'button';
+    b.className = 'btn small';
+    b.textContent = '在线版';
+    b.style.marginLeft = '6px';
+    b.addEventListener('click', function () { openUrl(LINKS[0].url); });
+    var anchor = $('btnReload') || $('btnCheckUpd') || null;
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(b, anchor);
+    else bar.appendChild(b);
+  }
+
+  function init() { try { build(); } catch (e) { } try { topbarEntry(); } catch (e) { } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+/* ================= 清理第三方角标（豆包 AI 生成） ================= */
+(function () {
+  'use strict';
+  var W = window;
+  var PAT = /豆包|AI\s*生成|AI生成|Doubao/i;
+  var done = false;
+
+  function isBadge(el) {
+    if (!el || el.nodeType !== 1) return false;
+    if (el.id === 'ml73Tabs' || el.closest && el.closest('#ml73Tabs,#ml73Comm,#ml73Fb,#ml73UpdCard,#ml73WebCard,#ml73RepairCard,#ml73PolicyCard')) return false;
+    var txt = (el.textContent || '').trim();
+    if (!txt || txt.length > 24) return false;
+    if (!PAT.test(txt)) return false;
+    try {
+      var cs = W.getComputedStyle(el);
+      if (cs.position === 'fixed' || cs.position === 'absolute' || cs.position === 'sticky') return true;
+      // 也有可能是右下角固定在容器内的链接
+      var r = el.getBoundingClientRect();
+      if (r.width > 0 && r.width < 220 && r.height < 90) {
+        var vw = W.innerWidth || 400, vh = W.innerHeight || 800;
+        if (r.left > vw * 0.45 && r.top > vh * 0.55) return true;
+      }
+    } catch (e) { }
+    return false;
+  }
+
+  function strip() {
+    var hits = [];
+    var all = document.querySelectorAll('body *');
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (el.children && el.children.length > 3) continue;   // 别误删大容器
+      if (isBadge(el)) hits.push(el);
+    }
+    hits.forEach(function (el) {
+      try {
+        var p = el.parentNode;
+        el.remove();
+        // 顺带清掉空的包裹层
+        while (p && p !== document.body && p.children && p.children.length === 0 && !(p.textContent || '').trim()) {
+          var up = p.parentNode; p.remove(); p = up;
+        }
+      } catch (e) { }
+    });
+    // 兜底：给这些角标常见的固定容器加一条 CSS
+    if (!document.getElementById('ml73NoBadge')) {
+      var st = document.createElement('style');
+      st.id = 'ml73NoBadge';
+      st.textContent = 'a[href*="doubao"],a[href*="volcengine"],.doubao-badge,.ai-generate-badge{display:none!important}';
+      document.head.appendChild(st);
+    }
+    return hits.length;
+  }
+
+  function run() {
+    try { strip(); } catch (e) { }
+  }
+
+  function init() {
+    setTimeout(run, 300);
+    setTimeout(run, 1500);
+    try {
+      var mo = new MutationObserver(function () { if (!done) { done = true; setTimeout(function () { done = false; run(); }, 400); } });
+      mo.observe(document.body, { childList: true, subtree: true });
+    } catch (e) { }
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
