@@ -1,8 +1,8 @@
 {
-  "version": "21.9",
-  "size": 343594,
-  "sha256": "3d91b1f8beb6def9d39afa8c1004f8d03e16e8953a8e9959dc1657a4f3aa627e",
-  "note": "在线版改为 App 内直接打开",
-  "at": "2026-12-11 22:30:41",
-  "commit": "75ed5d0f32425b80ccb13c5ef1a1ce8d0b762fcd"
+  "version": "21.10",
+  "size": 345460,
+  "sha256": "b3b521e6de279fb621659509b3dca5ae837011c8691066142a428ea2708b3796",
+  "note": "阵容名字兜底：世界库中文名优先，备注名优先显示",
+  "at": "2026-12-11 22:36:04",
+  "commit": "02a7ee37ee3d69e2ebd0b4ebf3a915972b7e498b"
 }
