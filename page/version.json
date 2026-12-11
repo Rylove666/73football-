@@ -1,8 +1,8 @@
 {
-  "version": "21.8",
-  "size": 343165,
-  "sha256": "763489d90b6364f7560fcb8865b017af280f0ab5834c9fc256576f3a0f88449d",
-  "note": "去豆包角标；在线版入口置顶+顶栏按钮",
-  "at": "2026-12-11 22:25:38",
-  "commit": "8acee1d861045f11d5a80b4c8c2ce1c972580e03"
+  "version": "21.9",
+  "size": 343594,
+  "sha256": "3d91b1f8beb6def9d39afa8c1004f8d03e16e8953a8e9959dc1657a4f3aa627e",
+  "note": "在线版改为 App 内直接打开",
+  "at": "2026-12-11 22:30:41",
+  "commit": "75ed5d0f32425b80ccb13c5ef1a1ce8d0b762fcd"
 }
