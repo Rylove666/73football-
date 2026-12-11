@@ -432,7 +432,7 @@
   if (window.__ML73_V141__) return;
   window.__ML73_V141__ = true;
 
-  var VERSION = '21.8';
+  var VERSION = '21.9';
   try { window.__ML73_VER__ = VERSION; } catch (e) { }
   var CHANNEL = 'https://4mnjurrvd0ghe.doubao.link/app/app_17kaz7n2yxu/';
   var MANIFEST = 'manifest.json';
@@ -1624,7 +1624,7 @@
       bar.appendChild(tag);
     }
     if (!$('updBanner')) {
-      var host = document.querySelector('main');
+      var host = document.querySelector('main') || document.body;
       if (host) {
         var b = document.createElement('div');
         b.id = 'updBanner';
@@ -1651,7 +1651,7 @@
   /* ---------------- 16. 更新设置卡片（明示在界面上） ---------------- */
   function buildUpdateCard() {
     if ($('ml73UpdCard')) return;
-    var host = document.querySelector('main');
+    var host = document.querySelector('main') || document.body;
     if (!host) return;
     var card = document.createElement('section');
     card.className = 'card';
@@ -1982,7 +1982,7 @@
   /* ---------- 3. 外观卡片 ---------- */
   function buildLook() {
     if ($('ml73Look')) return;
-    var host = document.querySelector('main');
+    var host = document.querySelector('main') || document.body;
     if (!host) return;
     var c = document.createElement('section');
     c.className = 'card'; c.id = 'ml73Look';
@@ -2677,7 +2677,7 @@
   /* 管理员后台：改策略 */
   function buildPolicyAdmin() {
     if ($('ml73PolicyCard')) return;
-    var host = document.querySelector('main');
+    var host = document.querySelector('main') || document.body;
     if (!host) return;
     var c = document.createElement('section');
     c.className = 'card';
@@ -3283,7 +3283,7 @@
 
   function buildHero() {
     if ($('ml73Hero')) return;
-    var host = document.querySelector('main');
+    var host = document.querySelector('main') || document.body;
     if (!host) return;
     var h = document.createElement('div');
     h.className = 'ml73-hero';
@@ -3423,7 +3423,7 @@
 
   /* ---------- 4. 标签页：统一控制，只有一个页面可见 ---------- */
   function showPage(key) {
-    var main = document.querySelector('main');
+    var main = document.querySelector('main') || document.body;
     var comm = $('ml73Comm');
     var fb = $('ml73Fb');
     if (main) main.style.display = (key === 'edit') ? '' : 'none';
@@ -3666,7 +3666,7 @@
   /* ---------- 界面 ---------- */
   function buildPanel() {
     if ($('ml73RepairCard')) return;
-    var host = document.querySelector('main');
+    var host = document.querySelector('main') || document.body;
     if (!host) return;
     var c = document.createElement('section');
     c.className = 'card';
@@ -3910,6 +3910,10 @@
 
   function openUrl(u) {
     var b = bridge();
+    // 优先在 App 内直接打开（返回键可退回存档页）
+    if (b && typeof b.openInApp === 'function') {
+      try { b.openInApp(u); toast('正在打开，按返回键可回来'); return; } catch (e) { }
+    }
     if (b && typeof b.openExternal === 'function') {
       try { b.openExternal(u); toast('已用浏览器打开'); return; } catch (e) { }
     }
@@ -3929,7 +3933,7 @@
 
   function build() {
     if ($('ml73WebCard')) return;
-    var host = document.querySelector('main');
+    var host = document.querySelector('main') || document.body;
     if (!host) return;
 
     var c = document.createElement('section');
@@ -3940,10 +3944,10 @@
         return '<div class="note" style="margin-top:10px"><b>' + l.title + '</b>　' + l.desc + '</div>' +
           '<div class="note" id="' + l.id + 'Url" style="font-size:11px;word-break:break-all;opacity:.75">' + l.url + '</div>' +
           '<div class="row-actions" style="margin-top:6px">' +
-          '<button class="btn primary" data-open="' + l.id + '" type="button">打开</button>' +
+          '<button class="btn primary" data-open="' + l.id + '" type="button">直接打开</button>' +
           '<button class="btn ghost" data-copy="' + l.id + '" type="button">复制链接</button></div>';
       }).join('') +
-      '<div class="note" style="margin-top:12px">提示：在线版和本 App 读写同一种 .imlsave，改完在任意一边导出都能用。</div>';
+      '<div class="note" style="margin-top:12px">点「直接打开」会在 App 内加载，按返回键回到本页。在线版和本 App 读写同一种 .imlsave，改完在任意一边导出都能用。</div>';
 
     try {
       var hero = $('ml73Hero');
