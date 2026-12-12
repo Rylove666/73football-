@@ -1,8 +1,8 @@
 {
-  "version": "22.7",
-  "size": 379646,
-  "sha256": "5fab3413b03416d92cf91ebedfabc6c8cc842fcdeebbaa0c7551693bceaad4d9",
-  "note": "浅色模式整套变量重做",
-  "at": "2026-12-12 17:49:15",
-  "commit": "7c4a133d4b2c354e32a55d38dd37ed151ec3e22d"
+  "version": "22.8",
+  "size": 377039,
+  "sha256": "7dceb628d88fea214d50e625eb4096683391d68817bfee2e049d8205ca3c21d1",
+  "note": "iOS/PWA 适配：主屏图标、离线缓存、安全区",
+  "at": "2026-12-12 17:53:56",
+  "commit": "eb45d093632319e63c581fb95e4d79815268d5b7"
 }
