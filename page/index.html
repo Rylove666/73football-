@@ -3859,10 +3859,10 @@
 
   /* 远端页面版本清单：page/version.json */
   function versionUrls() {
-    var base = 'https://api.github.com/repos/' + repo() + '/contents/page/version.json';
-    var out = [base];
+    var out = ['https://api.github.com/repos/' + repo() + '/contents/page/version.json'];
     cdnHosts().forEach(function (h) {
       out.push('https://' + h + '/gh/' + repo() + '@main/page/version.json?t=' + Date.now());
+      out.push('https://' + h + '/gh/' + repo() + '@main/page/ver.txt?t=' + Date.now());
     });
     return out;
   }
@@ -3871,21 +3871,33 @@
     if (idx >= urls.length) { cb(null); return; }
     var b = bridge();
     if (!b || typeof b.netAsync !== 'function') { cb(null); return; }
-    W.mlNet('GET', urls[idx]).then(function (txt) {
-      var obj = null;
-      try {
-        var j = JSON.parse(txt);
-        if (j && j.content) {
-          // GitHub contents API：base64 包装
-          var dec = atob(String(j.content).replace(/\s/g, ''));
-          obj = JSON.parse(decodeURIComponent(escape(dec)));
-        } else {
-          obj = j;
+    var url = urls[idx];
+    function next(why) {
+      try { if (W.mlDiag) W.mlDiag('pageVer', url.slice(0, 80) + ' → ' + why); } catch (e) { }
+      fetchFirst(urls, idx + 1, cb);
+    }
+    try {
+      W.mlNet('GET', url).then(function (txt) {
+        if (!txt) { next('空响应'); return; }
+        var obj = null;
+        try {
+          var j = JSON.parse(txt);
+          if (j && j.content) {
+            var dec = atob(String(j.content).replace(/\s/g, ''));
+            obj = JSON.parse(decodeURIComponent(escape(dec)));
+          } else {
+            obj = j;
+          }
+        } catch (e) {
+          // 不是 JSON：可能是纯文本版本号（ver.txt）
+          var t = String(txt).trim();
+          if (/^[\w.\-]{1,32}$/.test(t)) obj = { version: t, note: '纯文本版本' };
+          else obj = null;
         }
-      } catch (e) { obj = null; }
-      if (!obj || !obj.version) { fetchFirst(urls, idx + 1, cb); return; }
-      cb(obj);
-    });
+        if (!obj || !obj.version) { next('格式不认识'); return; }
+        cb(obj);
+      }).catch(function (e) { next('请求失败 ' + (e && e.message ? e.message : e)); });
+    } catch (e) { next('调用异常'); }
   }
 
   function pageUrl(ver, commit) {
