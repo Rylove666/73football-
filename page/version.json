@@ -1,8 +1,8 @@
 {
-  "version": "22.3",
-  "size": 368295,
-  "sha256": "f31dd33923496bd831213d50266eb63e5ce4b12361e9fc04d9a29083ccf6f4c8",
-  "note": "反馈/日志改为系统分享面板",
-  "at": "2026-12-12 17:34:22",
-  "commit": "3b4726b6cedae0cc15b49b6b7e9844ef52d0647d"
+  "version": "22.4",
+  "size": 368818,
+  "sha256": "e86b0364cc4773c6a84c2896290e47195ba4eb758eaebafb52c83f1102f0a9a7",
+  "note": "反馈/日志：mailto 优先，收件人落在 To 字段",
+  "at": "2026-12-12 17:37:51",
+  "commit": "2c37981f8bdaa472d570dd54f22b63c45df48cfc"
 }
