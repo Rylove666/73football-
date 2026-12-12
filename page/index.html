@@ -433,7 +433,7 @@
   window.__ML73_LITE = true;   // V22 精简版：去掉管理/社区/订阅/代理
   window.__ML73_V141__ = true;
 
-  var VERSION = '22.2';
+  var VERSION = '22.3';
   try { window.__ML73_VER__ = VERSION; } catch (e) { }
   var CHANNEL = 'https://4mnjurrvd0ghe.doubao.link/app/app_17kaz7n2yxu/';
   var MANIFEST = 'manifest.json';
@@ -4238,11 +4238,12 @@
       var info = '';
       try { info = W.mlDiagInfo ? W.mlDiagInfo() : ''; } catch (e) { }
       var body = '【问题描述】\n（在这里补充：哪一步出的问题）\n\n【环境】\n' + info + '\n\n【错误日志】\n' + txt;
-      var url = 'mailto:551567790@qq.com?subject=' + encodeURIComponent('73ML 错误日志') + '&body=' + encodeURIComponent(body);
       var b = bridge();
+      if (b && typeof b.shareText === 'function') { try { b.shareText('73ML 错误日志', body); toast('选一个应用发送'); return; } catch (e) { } }
+      var url = 'mailto:551567790@qq.com?subject=' + encodeURIComponent('73ML 错误日志') + '&body=' + encodeURIComponent(body);
       if (b && typeof b.openExternal === 'function') { try { b.openExternal(url); toast('已打开邮件 App'); return; } catch (e) { } }
       if (b && typeof b.copyText === 'function') { try { b.copyText(body); } catch (e) { } }
-      toast('没有邮件 App，日志已复制，发到 551567790@qq.com');
+      toast('日志已复制，发到 551567790@qq.com');
     });
 
     $('ml73LogClear').addEventListener('click', function () {
@@ -4457,11 +4458,18 @@
   function sendMail(type, text) {
     var body = '【问题类型】' + type + '\n\n【问题描述】\n' + (text || '') + '\n\n【环境信息】\n' + diag();
     var url = 'mailto:' + MAIL + '?subject=' + encodeURIComponent('73ML 反馈 - ' + type) + '&body=' + encodeURIComponent(body);
-    // mailto: 必须交给系统邮件 App，不能塞进 WebView（否则 ERR_UNKNOWN_URL_SCHEME）
     var b = bridge();
+    var plain = '收件人：' + MAIL + '\n主题：73ML 反馈 - ' + type + '\n\n' + body;
+    // 1) 系统分享面板：邮件 / QQ / 微信都能发
+    if (b && typeof b.shareText === 'function') {
+      try { b.shareText('73ML 反馈 - ' + type, plain); toast('选一个应用发送'); return; } catch (e) { }
+    }
+    // 2) 交给系统处理 mailto
     if (b && typeof b.openExternal === 'function') { try { b.openExternal(url); return; } catch (e) { } }
-    if (b && typeof b.openInApp === 'function') { try { b.openInApp(url); return; } catch (e) { } }
-    try { W.location.href = url; } catch (e) { toast('没有可用的邮件应用，请复制内容发到 ' + MAIL); }
+    // 3) 兜底：复制 + 打开 QQ 邮箱网页
+    if (b && typeof b.copyText === 'function') { try { b.copyText(plain); } catch (e) { } }
+    toast('内容已复制，去邮箱粘贴发给 ' + MAIL);
+    try { if (b && typeof b.openInApp === 'function') b.openInApp('https://mail.qq.com/'); } catch (e) { }
   }
 
   function buildFbPage() {
