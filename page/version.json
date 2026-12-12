@@ -1,8 +1,8 @@
 {
-  "version": "22.4",
-  "size": 368818,
-  "sha256": "e86b0364cc4773c6a84c2896290e47195ba4eb758eaebafb52c83f1102f0a9a7",
-  "note": "反馈/日志：mailto 优先，收件人落在 To 字段",
-  "at": "2026-12-12 17:37:51",
-  "commit": "2c37981f8bdaa472d570dd54f22b63c45df48cfc"
+  "version": "22.5",
+  "size": 369064,
+  "sha256": "4ecd9e97a8854b412db84031d54563251dfdabb47a2e961dfd7c7f0f3e43f9b5",
+  "note": "二群加入链接",
+  "at": "2026-12-12 17:39:02",
+  "commit": "3dd365e7b7cf6d6dfb094c1707214c0d390182d4"
 }
