@@ -433,7 +433,7 @@
   window.__ML73_LITE = true;   // V22 精简版：去掉管理/社区/订阅/代理
   window.__ML73_V141__ = true;
 
-  var VERSION = '22.1';
+  var VERSION = '22.2';
   try { window.__ML73_VER__ = VERSION; } catch (e) { }
   var CHANNEL = 'https://4mnjurrvd0ghe.doubao.link/app/app_17kaz7n2yxu/';
   var MANIFEST = 'manifest.json';
@@ -4192,7 +4192,8 @@
       '<div class="row-actions" style="margin-top:8px">' +
       '<button class="btn" id="ml73LogShow" type="button">查看</button>' +
       '<button class="btn ghost" id="ml73LogCopy" type="button">复制</button>' +
-      '<button class="btn ghost" id="ml73LogClear" type="button">清空</button></div>' +
+      '<button class="btn ghost" id="ml73LogClear" type="button">清空</button>' +
+      '<button class="btn primary" id="ml73LogMail" type="button">发送到邮箱</button></div>' +
       '<pre id="ml73LogBody" style="margin-top:8px;max-height:220px;overflow:auto;font-size:11px;white-space:pre-wrap;word-break:break-all;opacity:.85">点「查看」读取</pre>';
     try {
       var anchor = $('ml73RepairCard');
@@ -4229,6 +4230,21 @@
       if (b && typeof b.copyText === 'function') { try { b.copyText(t); } catch (e) { } }
       $('ml73LogTip').textContent = '已复制';
     });
+    $('ml73LogMail').addEventListener('click', function () {
+      var txt = '';
+      try { txt = (bridge().readDiag && bridge().readDiag()) || ''; } catch (e) { }
+      if (!txt) txt = $('ml73LogBody').textContent || '';
+      txt = txt.slice(-8000);
+      var info = '';
+      try { info = W.mlDiagInfo ? W.mlDiagInfo() : ''; } catch (e) { }
+      var body = '【问题描述】\n（在这里补充：哪一步出的问题）\n\n【环境】\n' + info + '\n\n【错误日志】\n' + txt;
+      var url = 'mailto:551567790@qq.com?subject=' + encodeURIComponent('73ML 错误日志') + '&body=' + encodeURIComponent(body);
+      var b = bridge();
+      if (b && typeof b.openExternal === 'function') { try { b.openExternal(url); toast('已打开邮件 App'); return; } catch (e) { } }
+      if (b && typeof b.copyText === 'function') { try { b.copyText(body); } catch (e) { } }
+      toast('没有邮件 App，日志已复制，发到 551567790@qq.com');
+    });
+
     $('ml73LogClear').addEventListener('click', function () {
       if (!has('clearDiag')) return;
       try { bridge().clearDiag(); } catch (e) { }
@@ -4288,13 +4304,15 @@
       'background:radial-gradient(circle at 50% 40%,#1a2340,#07090f 70%);animation:ml73Splash 2.8s cubic-bezier(.22,.9,.24,1) forwards;pointer-events:none}' +
       '.ml73-splash b{font-size:42px;letter-spacing:6px;color:#eaf1ff;text-shadow:0 0 22px rgba(110,160,255,.65)}' +
       '.ml73-splash span{margin-top:10px;font-size:12.5px;color:#8fa6c8;letter-spacing:2px}' +
-      '.ml73-marquee{position:fixed;left:0;right:0;bottom:0;z-index:9998;overflow:hidden;background:linear-gradient(90deg,rgba(24,30,46,.95),rgba(12,16,26,.95));' +
+      '.ml73-marquee{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:9997;overflow:hidden;background:linear-gradient(90deg,rgba(24,30,46,.95),rgba(12,16,26,.95));' +
       'border-top:1px solid rgba(120,150,200,.25);padding:5px 0;pointer-events:none}' +
       '.ml73-marquee div{display:inline-block;white-space:nowrap;font-size:12px;color:#ffd479;animation:ml73Marquee 22s linear infinite}' +
       '.ml73-marquee span{padding:0 42px}' +
       '.ml73-v22card{animation:ml73In .5s ease both}' +
       '.ml73-qq{display:flex;align-items:center;gap:10px;margin-top:10px}' +
       '.ml73-qq b{font-size:19px;letter-spacing:1px;color:#7fd1ff}' +
+      '.ml73-marquee{pointer-events:none}'+
+      'body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}'+
       '.ml73-notice{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(255,90,90,.10);border:1px solid rgba(255,120,120,.35);' +
       'color:#ffb3b3;font-size:12.5px;line-height:1.6}';
     document.head.appendChild(st);
