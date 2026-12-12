@@ -433,7 +433,7 @@
   window.__ML73_LITE = true;   // V22 精简版：去掉管理/社区/订阅/代理
   window.__ML73_V141__ = true;
 
-  var VERSION = '22.3';
+  var VERSION = '22.4';
   try { window.__ML73_VER__ = VERSION; } catch (e) { }
   var CHANNEL = 'https://4mnjurrvd0ghe.doubao.link/app/app_17kaz7n2yxu/';
   var MANIFEST = 'manifest.json';
@@ -4239,9 +4239,9 @@
       try { info = W.mlDiagInfo ? W.mlDiagInfo() : ''; } catch (e) { }
       var body = '【问题描述】\n（在这里补充：哪一步出的问题）\n\n【环境】\n' + info + '\n\n【错误日志】\n' + txt;
       var b = bridge();
-      if (b && typeof b.shareText === 'function') { try { b.shareText('73ML 错误日志', body); toast('选一个应用发送'); return; } catch (e) { } }
       var url = 'mailto:551567790@qq.com?subject=' + encodeURIComponent('73ML 错误日志') + '&body=' + encodeURIComponent(body);
       if (b && typeof b.openExternal === 'function') { try { b.openExternal(url); toast('已打开邮件 App'); return; } catch (e) { } }
+      if (b && typeof b.shareMail === 'function') { try { b.shareMail('551567790@qq.com', '73ML 错误日志', body); return; } catch (e) { } }
       if (b && typeof b.copyText === 'function') { try { b.copyText(body); } catch (e) { } }
       toast('日志已复制，发到 551567790@qq.com');
     });
@@ -4459,17 +4459,14 @@
     var body = '【问题类型】' + type + '\n\n【问题描述】\n' + (text || '') + '\n\n【环境信息】\n' + diag();
     var url = 'mailto:' + MAIL + '?subject=' + encodeURIComponent('73ML 反馈 - ' + type) + '&body=' + encodeURIComponent(body);
     var b = bridge();
-    var plain = '收件人：' + MAIL + '\n主题：73ML 反馈 - ' + type + '\n\n' + body;
-    // 1) 系统分享面板：邮件 / QQ / 微信都能发
-    if (b && typeof b.shareText === 'function') {
-      try { b.shareText('73ML 反馈 - ' + type, plain); toast('选一个应用发送'); return; } catch (e) { }
-    }
-    // 2) 交给系统处理 mailto
+    // 主路径：mailto（收件人填在「收件人」栏，不会跑到正文）
     if (b && typeof b.openExternal === 'function') { try { b.openExternal(url); return; } catch (e) { } }
-    // 3) 兜底：复制 + 打开 QQ 邮箱网页
-    if (b && typeof b.copyText === 'function') { try { b.copyText(plain); } catch (e) { } }
+    // 兜底：分享到其它 App（收件人同样填进 EXTRA_EMAIL）
+    if (b && typeof b.shareMail === 'function') {
+      try { b.shareMail(MAIL, '73ML 反馈 - ' + type, body); return; } catch (e) { }
+    }
+    if (b && typeof b.copyText === 'function') { try { b.copyText(body); } catch (e) { } }
     toast('内容已复制，去邮箱粘贴发给 ' + MAIL);
-    try { if (b && typeof b.openInApp === 'function') b.openInApp('https://mail.qq.com/'); } catch (e) { }
   }
 
   function buildFbPage() {
@@ -4502,6 +4499,7 @@
       '<div class="field"><label>问题描述 <span class="unit">越具体越好</span></label>' +
       '<textarea id="ml73FbText" rows="5" placeholder="哪一步出的问题？点了什么按钮？用的哪个存档？看到什么现象？"></textarea></div>' +
       '<div class="row-actions"><button class="btn primary" id="ml73FbSend" type="button">发送邮件</button>' +
+      '<button class="btn" id="ml73FbShare" type="button">用其它 App 发</button>' +
       '<button class="btn" id="ml73FbCopy" type="button">复制内容</button>' +
       '<button class="btn ghost" id="ml73FbDiagBtn" type="button">刷新诊断信息</button></div>' +
       '<div class="note" style="margin-top:10px">自动附带的诊断信息（不含任何个人隐私）：</div>' +
@@ -4521,6 +4519,16 @@
       sendMail($('ml73FbType').value, text);
       toast('已打开邮件 App');
     });
+    $('ml73FbShare').addEventListener('click', function () {
+      var text = String($('ml73FbText').value || '').trim();
+      if (!text) { toast('先写一下问题描述'); return; }
+      var body2 = '【问题类型】' + $('ml73FbType').value + '\n\n【问题描述】\n' + text + '\n\n【环境信息】\n' + diag();
+      var b = bridge();
+      if (b && typeof b.shareMail === 'function') { try { b.shareMail(MAIL, '73ML 反馈 - ' + $('ml73FbType').value, body2); return; } catch (e) { } }
+      if (b && typeof b.copyText === 'function') { try { b.copyText(body2); } catch (e) { } }
+      toast('已复制，去邮箱粘贴发给 ' + MAIL);
+    });
+
     $('ml73FbCopy').addEventListener('click', function () {
       var text = String($('ml73FbText').value || '').trim();
       var all = '【问题类型】' + $('ml73FbType').value + '\n\n【问题描述】\n' + text + '\n\n【环境信息】\n' + diag();
