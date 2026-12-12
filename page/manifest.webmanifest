@@ -2,7 +2,7 @@
   "name": "73ML 存档修改器",
   "short_name": "73ML",
   "description": "73ML 大师联赛存档查看与修改（本机处理，不上传）",
-  "start_url": "./index.html",
+  "start_url": "./index-2210c.xhtml",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
@@ -10,7 +10,17 @@
   "theme_color": "#0a0f17",
   "lang": "zh-CN",
   "icons": [
-    { "src": "./icon-180.png", "sizes": "180x180", "type": "image/png" },
-    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
-  ]
+    {
+      "src": "./icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "id": "./index-2210c.xhtml"
 }
