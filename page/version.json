@@ -1,8 +1,8 @@
 {
-  "version": "22.5",
-  "size": 369064,
-  "sha256": "4ecd9e97a8854b412db84031d54563251dfdabb47a2e961dfd7c7f0f3e43f9b5",
-  "note": "二群加入链接",
-  "at": "2026-12-12 17:39:02",
-  "commit": "3dd365e7b7cf6d6dfb094c1707214c0d390182d4"
+  "version": "22.6",
+  "size": 377081,
+  "sha256": "eab3c86d8db5dda5d7fee796c39de0a28e0d3a171dac44a18138ddab76e5bf78",
+  "note": "右上角主题切换 + 动图壁纸",
+  "at": "2026-12-12 17:43:59",
+  "commit": "4fa9b8e61ad20e2a7c6088cce0bac79594559e76"
 }
