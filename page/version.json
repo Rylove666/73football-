@@ -1,7 +1,7 @@
 {
-  "version": "22.10d",
-  "size": 389356,
-  "sha256": "f82056643fe6229b9334671298cfa3f499a29435f730ddc0ae124947dcde9674",
-  "note": "manifest start_url 指向 xhtml；描述文件同步",
-  "at": "2026-12-12 18:52:30"
+  "version": "22.11",
+  "size": 387604,
+  "sha256": "f00a7efdc35bca8fcb49d421c9cfbd509a10c5c2e8d0c4012f8fc4604b171bfe",
+  "note": "删除球员增补/克隆/CSV 卡片",
+  "at": "2026-12-12 19:22:58"
 }
