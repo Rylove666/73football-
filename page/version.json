@@ -1,8 +1,8 @@
 {
-  "version": "22.6",
-  "size": 377081,
-  "sha256": "eab3c86d8db5dda5d7fee796c39de0a28e0d3a171dac44a18138ddab76e5bf78",
-  "note": "右上角主题切换 + 动图壁纸",
-  "at": "2026-12-12 17:43:59",
-  "commit": "4fa9b8e61ad20e2a7c6088cce0bac79594559e76"
+  "version": "22.7",
+  "size": 379646,
+  "sha256": "5fab3413b03416d92cf91ebedfabc6c8cc842fcdeebbaa0c7551693bceaad4d9",
+  "note": "浅色模式整套变量重做",
+  "at": "2026-12-12 17:49:15",
+  "commit": "7c4a133d4b2c354e32a55d38dd37ed151ec3e22d"
 }
