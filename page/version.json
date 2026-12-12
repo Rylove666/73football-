@@ -1,7 +1,7 @@
 {
-  "version": "22.10c",
+  "version": "22.10d",
   "size": 389356,
   "sha256": "f82056643fe6229b9334671298cfa3f499a29435f730ddc0ae124947dcde9674",
-  "note": "XHTML 加 xmlns（iOS 才能按网页渲染）",
-  "at": "2026-12-12 18:47:08"
+  "note": "manifest start_url 指向 xhtml；描述文件同步",
+  "at": "2026-12-12 18:52:30"
 }
