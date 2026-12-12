@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>FullScreen</key>
+			<true/>
+			<key>Icon</key>
+			<data>
+			iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAABqklE
+			QVR42u3SsQkAIAxFwdQ2ltnWPd3GBSyENBEOXh/IvxgzpWvhBYJD
+			cAgOwSE4BIfgEByCQ3BIcAgOwSE4BIfgEByCQ3AIDgkOwSE4BIfg
+			EByCQ3AIDsEhwSE4BIfgEByCQ3AIDsFRPbyX3oNDcMABBxxwwAEH
+			HHDAAQcccMABBxxwwAEHHIJDcMABBxxwwAEHHHDAAQcccMABBxxw
+			wCE4BAcccMABBxxwwAEHHHDAAQcccMABBxyCQ3DAAQcccMABBxxw
+			wAEHHHDAAQcccMABBxyCw+RwwAEHHHDAAQcccMABBxxwwAEHHHDA
+			ITgEBxxwwAEHHHDAAQcccMABBxxwwAEHHIJDcMABBxxwwAEHHHDA
+			AQcccMABBxxwwAEHHILD5HDAAQcccMABBxxwwAEHHHDAAQcccMAh
+			OAQHHHDAAQcccMABBxxwwAEHHHDAAQccgkNwwAEHHHDAAQcccMAB
+			Bxxw9Mah/sEhOASH4BAcgkNwCA7BITgEhwSH4BAcgkNwCA7BITgE
+			h+CQ4BAcgkNwCA7BITgEh+AQHBIcgkNwCA7BITgEh37rAMgrqht5
+			Go/OAAAAAElFTkSuQmCC
+			</data>
+			<key>IsRemovable</key>
+			<true/>
+			<key>Label</key>
+			<string>73ML</string>
+			<key>PayloadDisplayName</key>
+			<string>73ML</string>
+			<key>PayloadIdentifier</key>
+			<string>com.ml73.saveeditor.webclip</string>
+			<key>PayloadType</key>
+			<string>com.apple.webClip.managed</string>
+			<key>PayloadUUID</key>
+			<string>A1B2C3D4-1111-4A2B-9C3D-73ML00000001</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>URL</key>
+			<string>https://gcore.jsdelivr.net/gh/Rylove666/73football-@main/page/index.html</string>
+		</dict>
+	</array>
+	<key>PayloadDescription</key>
+	<string>在 iPhone 主屏幕安装 73ML 图标，全屏运行（无地址栏）。本软件仅供学习交流使用。</string>
+	<key>PayloadDisplayName</key>
+	<string>73ML 主屏应用</string>
+	<key>PayloadIdentifier</key>
+	<string>com.ml73.saveeditor.profile</string>
+	<key>PayloadOrganization</key>
+	<string>73ML</string>
+	<key>PayloadRemovalDisallowed</key>
+	<false/>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>A1B2C3D4-2222-4A2B-9C3D-73ML00000002</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+</dict>
+</plist>
