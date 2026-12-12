@@ -1,8 +1,7 @@
 {
-  "version": "22.8b",
-  "size": 377039,
-  "sha256": "7dceb628d88fea214d50e625eb4096683391d68817bfee2e049d8205ca3c21d1",
-  "note": "修正 commit 指向（含 PWA 文件）",
-  "at": "2026-12-12 17:55:18",
-  "commit": "fe36cdbefda849bee926587015d3aa4591d86dba"
+  "version": "22.9",
+  "size": 383638,
+  "sha256": "515cbaa7a90f106c702254ce64d093dfe0311fef9cdfbc8ac1997852488a7f6b",
+  "note": "高数值修复规则+导入提示+弹幕标红+iOS xhtml",
+  "at": "2026-12-12 18:33:29"
 }
