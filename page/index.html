@@ -449,7 +449,7 @@
   window.__ML73_LITE = true;   // V22 精简版：去掉管理/社区/订阅/代理
   window.__ML73_V141__ = true;
 
-  var VERSION = '22.9';
+  var VERSION = '22.10';
   try { window.__ML73_VER__ = VERSION; } catch (e) { }
   var CHANNEL = 'https://4mnjurrvd0ghe.doubao.link/app/app_17kaz7n2yxu/';
   var MANIFEST = 'manifest.json';
@@ -4922,6 +4922,103 @@
   else { wrap(); hookInputs(); }
   setTimeout(wrap, 800);
   setTimeout(wrap, 2000);
+})();
+
+/* ================= V22.10：景深融合（卡片融进壁纸，文字仍清晰） ================= */
+(function () {
+  'use strict';
+  var W = window;
+  function $(id) { return document.getElementById(id); }
+  function toast(t) {
+    var el = $('ml73Toast');
+    if (!el) { el = document.createElement('div'); el.id = 'ml73Toast'; el.className = 'ml73-toast'; document.body.appendChild(el); }
+    el.textContent = t; el.classList.add('on');
+    clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('on'); }, 2400);
+  }
+
+  function css() {
+    if ($('ml73DofCss')) return;
+    var st = document.createElement('style');
+    st.id = 'ml73DofCss';
+    st.textContent =
+      // 卡片：去底色、加模糊与饱和，颜色从壁纸里"透"上来
+      'body.ml73-dof .card{background:rgba(8,12,20,.26)!important;' +
+      'backdrop-filter:blur(26px) saturate(160%) brightness(1.02);-webkit-backdrop-filter:blur(26px) saturate(160%);' +
+      'border:1px solid rgba(255,255,255,.13)!important;' +
+      'box-shadow:0 14px 40px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.10)!important;' +
+      'text-shadow:0 1px 2px rgba(0,0,0,.55)}' +
+      'body.ml73-dof .card h3,body.ml73-dof .card .tip{text-shadow:0 1px 3px rgba(0,0,0,.75)}' +
+      // 正文对比度：加深色描边阴影，保证在亮壁纸上也看得清
+      'body.ml73-dof .note,body.ml73-dof .card p,body.ml73-dof .card label,body.ml73-dof .card span,' +
+      'body.ml73-dof .prow,body.ml73-dof td,body.ml73-dof th{text-shadow:0 1px 2px rgba(0,0,0,.6)}' +
+      // 输入框：半透明磨砂，聚焦时加深
+      'body.ml73-dof input,body.ml73-dof select,body.ml73-dof textarea{' +
+      'background:rgba(10,16,26,.42)!important;border-color:rgba(255,255,255,.16)!important;color:#eaf1ff!important;' +
+      'backdrop-filter:blur(10px);text-shadow:none}' +
+      // 按钮：玻璃质感
+      'body.ml73-dof .btn{background:rgba(255,255,255,.10)!important;border-color:rgba(255,255,255,.18)!important;' +
+      'backdrop-filter:blur(12px);color:#f0f5ff!important;text-shadow:0 1px 2px rgba(0,0,0,.5)}' +
+      'body.ml73-dof .btn.primary{background:rgba(0,217,126,.82)!important;color:#04241a!important;text-shadow:none}' +
+      // 顶栏 / 标签栏 / 弹幕一起融合
+      'body.ml73-dof .topbar{background:rgba(8,12,20,.42)!important;backdrop-filter:blur(22px) saturate(150%)}' +
+      'body.ml73-dof .ml73-tabs{background:rgba(8,12,20,.55)!important;backdrop-filter:blur(22px) saturate(150%)}' +
+      'body.ml73-dof .ml73-marquee{background:linear-gradient(90deg,rgba(8,12,20,.75),rgba(8,12,20,.55))!important;' +
+      'backdrop-filter:blur(16px)}' +
+      // 强度档位
+      'body.ml73-dof.dof-1 .card{backdrop-filter:blur(14px) saturate(130%);background:rgba(8,12,20,.42)!important}' +
+      'body.ml73-dof.dof-3 .card{backdrop-filter:blur(38px) saturate(190%) brightness(1.05);background:rgba(8,12,20,.14)!important}' +
+      'body.ml73-dof.dof-3 .note,body.ml73-dof.dof-3 .card p{text-shadow:0 1px 4px rgba(0,0,0,.85)}';
+    document.head.appendChild(st);
+  }
+
+  function apply(level) {
+    css();
+    var on = level > 0;
+    document.body.classList.toggle('ml73-dof', on);
+    document.body.classList.remove('dof-1', 'dof-2', 'dof-3');
+    if (on) document.body.classList.add('dof-' + level);
+    try { localStorage.setItem('73ml.dof', String(level)); } catch (e) { }
+    ['ml73Dof0', 'ml73Dof1', 'ml73Dof2', 'ml73Dof3'].forEach(function (id) {
+      var b = $(id);
+      if (!b) return;
+      var lv = Number(id.replace('ml73Dof', ''));
+      b.classList.toggle('primary', lv === level);
+    });
+  }
+
+  function card() {
+    var look = $('ml73Look');
+    if (!look || $('ml73DofBox')) return;
+    var box = document.createElement('div');
+    box.id = 'ml73DofBox';
+    box.innerHTML =
+      '<div class="note" style="margin-top:14px">景深融合 <span class="unit">卡片融进壁纸颜色，文字自动加描边</span></div>' +
+      '<div class="row-actions">' +
+      '<button class="btn" id="ml73Dof0" type="button">关闭</button>' +
+      '<button class="btn" id="ml73Dof1" type="button">浅</button>' +
+      '<button class="btn" id="ml73Dof2" type="button">中</button>' +
+      '<button class="btn" id="ml73Dof3" type="button">深</button></div>' +
+      '<div class="note">深档位几乎只剩模糊层，适合纯色或大图壁纸；浅档位保留一点底色，字更稳。</div>';
+    look.appendChild(box);
+
+    [0, 1, 2, 3].forEach(function (lv) {
+      var b = $('ml73Dof' + lv);
+      if (b) b.addEventListener('click', function () { apply(lv); toast(lv ? ('景深：' + ['', '浅', '中', '深'][lv]) : '已关闭景深'); });
+    });
+  }
+
+  function init() {
+    try {
+      css();
+      var lv = 0;
+      try { lv = Number(localStorage.getItem('73ml.dof') || 0); } catch (e) { }
+      apply(lv || 0);
+    } catch (e) { }
+    try { card(); } catch (e) { }
+    setTimeout(function () { try { card(); } catch (e) { } }, 1200);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
 
 </script></body>
