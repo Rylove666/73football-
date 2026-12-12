@@ -433,7 +433,7 @@
   window.__ML73_LITE = true;   // V22 精简版：去掉管理/社区/订阅/代理
   window.__ML73_V141__ = true;
 
-  var VERSION = '22.5';
+  var VERSION = '22.6';
   try { window.__ML73_VER__ = VERSION; } catch (e) { }
   var CHANNEL = 'https://4mnjurrvd0ghe.doubao.link/app/app_17kaz7n2yxu/';
   var MANIFEST = 'manifest.json';
@@ -4583,6 +4583,193 @@
     try { fixTabs(); } catch (e) { W.__ml73FbErr2 = String((e && e.stack) || e); }
     setTimeout(function () { try { fixTabs(); } catch (e) { } }, 800);
     setTimeout(function () { try { fixTabs(); } catch (e) { } }, 2000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+/* ================= V22.6：主题切换 + 动态壁纸 ================= */
+(function () {
+  'use strict';
+  var W = window;
+  function $(id) { return document.getElementById(id); }
+  function toast(t) {
+    var el = $('ml73Toast');
+    if (!el) { el = document.createElement('div'); el.id = 'ml73Toast'; el.className = 'ml73-toast'; document.body.appendChild(el); }
+    el.textContent = t; el.classList.add('on');
+    clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('on'); }, 2400);
+  }
+
+  /* ---------- CSS ---------- */
+  function css() {
+    if ($('ml73V226Css')) return;
+    var st = document.createElement('style');
+    st.id = 'ml73V226Css';
+    st.textContent =
+      '#ml73DynWall{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}' +
+      '#ml73DynWall img,#ml73DynWall video{width:100%;height:100%;object-fit:cover;display:block}' +
+      '#ml73ThemeBtn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:10px;z-index:9998;' +
+      'width:38px;height:38px;border-radius:50%;border:1px solid rgba(150,180,230,.35);' +
+      'background:rgba(20,26,40,.72);color:#dbe7ff;font-size:17px;line-height:36px;text-align:center;' +
+      'backdrop-filter:blur(10px);cursor:pointer}' +
+      'body.ml73-light{background:#f2f5fb!important}' +
+      'body.ml73-light .card{background:rgba(255,255,255,.86)!important;color:#16233a!important;border-color:rgba(20,40,80,.12)!important}' +
+      'body.ml73-light .card h3,body.ml73-light .card .note,body.ml73-light .card label,body.ml73-light .card .tip{color:#16233a!important}' +
+      'body.ml73-light .note,body.ml73-light .f-sub,body.ml73-light p,body.ml73-light span{color:#1b2942}' +
+      'body.ml73-light input,body.ml73-light select,body.ml73-light textarea{background:#fff!important;color:#16233a!important;border-color:rgba(20,40,80,.18)!important}' +
+      'body.ml73-light .btn{background:rgba(20,40,80,.06);color:#16233a;border-color:rgba(20,40,80,.16)}' +
+      'body.ml73-light .btn.primary{background:#2f6bff;color:#fff}' +
+      'body.ml73-light #ml73ThemeBtn{background:rgba(255,255,255,.9);color:#16233a}';
+    document.head.appendChild(st);
+  }
+
+  /* ---------- 主题 ---------- */
+  function applyTheme(mode) {
+    var light = mode === 'light';
+    document.body.classList.toggle('ml73-light', light);
+    try { localStorage.setItem('73ml.theme', light ? 'light' : 'dark'); } catch (e) { }
+    var b = $('ml73ThemeBtn');
+    if (b) { b.textContent = light ? '🌙' : '☀️'; b.title = light ? '切换到深色' : '切换到浅色'; }
+  }
+  function themeBtn() {
+    if ($('ml73ThemeBtn')) return;
+    var b = document.createElement('button');
+    b.id = 'ml73ThemeBtn';
+    b.type = 'button';
+    var cur = 'dark';
+    try { cur = localStorage.getItem('73ml.theme') || 'dark'; } catch (e) { }
+    b.textContent = cur === 'light' ? '🌙' : '☀️';
+    b.addEventListener('click', function () {
+      var now = document.body.classList.contains('ml73-light') ? 'dark' : 'light';
+      applyTheme(now);
+      toast(now === 'light' ? '已切换浅色模式' : '已切换深色模式');
+    });
+    document.body.appendChild(b);
+    applyTheme(cur);
+  }
+
+  /* ---------- 动态壁纸（IndexedDB 存 Blob，避免 localStorage 限额） ---------- */
+  function idb() {
+    return new Promise(function (res, rej) {
+      var r = indexedDB.open('73ml-wall', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('files'); };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    });
+  }
+  function idbPut(blob) {
+    return idb().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction('files', 'readwrite');
+        tx.objectStore('files').put(blob, 'dyn');
+        tx.oncomplete = function () { res(true); };
+        tx.onerror = function () { rej(tx.error); };
+      });
+    });
+  }
+  function idbGet() {
+    return idb().then(function (db) {
+      return new Promise(function (res) {
+        var tx = db.transaction('files', 'readonly');
+        var rq = tx.objectStore('files').get('dyn');
+        rq.onsuccess = function () { res(rq.result || null); };
+        rq.onerror = function () { res(null); };
+      });
+    }).catch(function () { return null; });
+  }
+  function idbDel() {
+    return idb().then(function (db) {
+      var tx = db.transaction('files', 'readwrite');
+      tx.objectStore('files').delete('dyn');
+      return new Promise(function (res) { tx.oncomplete = function () { res(true); }; });
+    }).catch(function () { });
+  }
+
+  function showBlob(blob) {
+    var host = $('ml73DynWall');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'ml73DynWall';
+      document.body.insertBefore(host, document.body.firstChild);
+    }
+    host.innerHTML = '';
+    if (!blob) return;
+    var url = URL.createObjectURL(blob);
+    var type = blob.type || '';
+    if (type.indexOf('video') === 0) {
+      var v = document.createElement('video');
+      v.src = url; v.autoplay = true; v.loop = true; v.muted = true; v.playsInline = true;
+      host.appendChild(v);
+    } else {
+      var img = document.createElement('img');
+      img.src = url;
+      host.appendChild(img);
+    }
+    // 壁纸盖住时，页面自身背景透明，让动图透出来
+    try {
+      document.body.style.setProperty('--ml73-wall', 'transparent');
+      document.documentElement.style.background = 'transparent';
+      document.body.style.background = 'transparent';
+    } catch (e) { }
+  }
+
+  function pickDyn(file) {
+    if (!file) return;
+    if (file.size > 40 * 1024 * 1024) { toast('文件太大（>40MB），换小一点'); return; }
+    var t = file.type || '';
+    if (!/^image\/|^video\//.test(t)) { toast('请选图片 / 动图 / 视频'); return; }
+    toast('正在写入动图壁纸…');
+    idbPut(file).then(function () {
+      showBlob(file);
+      toast('动图壁纸已设置');
+    }).catch(function (e) { toast('保存失败：' + (e && e.message)); });
+  }
+
+  function card() {
+    var look = $('ml73Look');
+    if (!look || $('ml73DynBox')) return;
+    var box = document.createElement('div');
+    box.id = 'ml73DynBox';
+    box.innerHTML =
+      '<div class="note" style="margin-top:14px">动态壁纸 <span class="unit">支持 GIF / WebP 动图 / 视频</span></div>' +
+      '<div class="row-actions">' +
+      '<button class="btn primary" id="ml73DynPick" type="button">选择动图/视频</button>' +
+      '<button class="btn ghost" id="ml73DynClear" type="button">清除动图</button>' +
+      '<input id="ml73DynFile" type="file" accept="image/*,video/*" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)"></div>' +
+      '<div class="note" id="ml73DynState">当前：未设置</div>';
+    look.appendChild(box);
+
+    $('ml73DynPick').addEventListener('click', function () {
+      var inp = $('ml73DynFile');
+      if (inp) { try { inp.click(); } catch (e) { } }
+    });
+    $('ml73DynFile').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (f) pickDyn(f);
+    });
+    $('ml73DynClear').addEventListener('click', function () {
+      idbDel().then(function () {
+        showBlob(null);
+        $('ml73DynState').textContent = '当前：未设置';
+        toast('已清除动图壁纸');
+      });
+    });
+  }
+
+  function restore() {
+    idbGet().then(function (blob) {
+      if (!blob) return;
+      showBlob(blob);
+      var s = $('ml73DynState');
+      if (s) s.textContent = '当前：已设置（' + (blob.type || '文件') + '，' + Math.round(blob.size / 1024) + 'KB）';
+    });
+  }
+
+  function init() {
+    try { css(); themeBtn(); } catch (e) { }
+    try { card(); } catch (e) { }
+    try { restore(); } catch (e) { }
+    setTimeout(function () { try { card(); restore(); } catch (e) { } }, 1200);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
