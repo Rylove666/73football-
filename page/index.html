@@ -433,7 +433,7 @@
   window.__ML73_LITE = true;   // V22 精简版：去掉管理/社区/订阅/代理
   window.__ML73_V141__ = true;
 
-  var VERSION = '22.4';
+  var VERSION = '22.5';
   try { window.__ML73_VER__ = VERSION; } catch (e) { }
   var CHANNEL = 'https://4mnjurrvd0ghe.doubao.link/app/app_17kaz7n2yxu/';
   var MANIFEST = 'manifest.json';
@@ -4288,6 +4288,7 @@
   var QQ1 = '1136614140';
   var QQ2 = '1139610167';
   var QQ1_LINK = 'https://qun.qq.com/universal-share/share?ac=1&authKey=fB67aHxDI6B2%2F4jeMs6YjjzQro7iCKtOmVcMlmLuIRxj4txWCCF2y15OcQUzTtGK&busi_data=eyJncm91cENvZGUiOiIxMTM2NjE0MTQwIiwidG9rZW4iOiJuOGFad2NpQXQ5dGNYZTFYcGFobytUbzhnSHd3Ynd0aWlNVGFBUk8vMlpOQk9oNkV1bDFEWUEwTThaYm5tK0I1IiwidWluIjoiNTUxNTY3NzkwIn0%3D&data=ujSydH1Y4ffM3RIdmTHV7hi3qt3BYFnyOt52vdIZ894adjVGYfmUswwIZFSzu5QcWEW01tZenrgJNVBz_0ZHlg&svctype=4&tempid=h5_group_info';
+  var QQ2_LINK = 'https://qun.qq.com/universal-share/share?ac=1&authKey=UOQa1UY8CESMvcCevG%2FJZBC491ynLwG0QouwEGJVF%2BNAJkdVTg83s0PwC%2FTUNUiP&busi_data=eyJncm91cENvZGUiOiIxMTM5NjEwMTY3IiwidG9rZW4iOiJ1QTl6Sk4rZnpQaEJ2WlhpTFl6bXBYc3hNQzc2WWxKMnJUSnpienhKNjByeXF5RUF4ek4rSWVKcC9jQ012N0toIiwidWluIjoiNTUxNTY3NzkwIn0%3D&data=kMmzujqhGc97k4Y8SKaY1bu5b627DFDT4vWZaUMjALyi_tkeNueieCp5GgLjLOC_D0lPVZGIc4B1siEzk3EYww&svctype=4&tempid=h5_group_info';
   var MAIL = '551567790@qq.com';
   var NOTICE = '本软件仅供学习交流使用，请勿用于商业用途，倒狗 sm！发现倒狗请谴责他';
 
@@ -4375,10 +4376,7 @@
       b.addEventListener('click', function () {
         var which = b.getAttribute('data-join');
         if (which === '1') { openUrl(QQ1_LINK); return; }
-        // 二群没有分享链接：复制群号并打开 QQ 找群
-        copy(QQ2);
-        toast('二群号已复制，去 QQ 搜群添加');
-        setTimeout(function () { openUrl('https://qun.qq.com/'); }, 400);
+        openUrl(QQ2_LINK);
       });
     });
   }
