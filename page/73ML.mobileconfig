@@ -38,11 +38,11 @@
 			<key>PayloadVersion</key>
 			<integer>1</integer>
 			<key>URL</key>
-			<string>https://gcore.jsdelivr.net/gh/Rylove666/73football-@main/page/index.xhtml</string>
+			<string>https://gcore.jsdelivr.net/gh/Rylove666/73football-@main/page/index-2210b.xhtml</string>
 		</dict>
 	</array>
 	<key>PayloadDescription</key>
-	<string>在主屏幕安装 73ML（全屏运行）。本软件仅供学习交流使用。</string>
+	<string>安装后主屏幕出现 73ML 图标，全屏运行。仅供学习交流。</string>
 	<key>PayloadDisplayName</key>
 	<string>73ML 主屏应用</string>
 	<key>PayloadIdentifier</key>
