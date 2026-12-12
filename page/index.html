@@ -432,7 +432,7 @@
   if (window.__ML73_V141__) return;
   window.__ML73_V141__ = true;
 
-  var VERSION = '21.13';
+  var VERSION = '21.19';
   try { window.__ML73_VER__ = VERSION; } catch (e) { }
   var CHANNEL = 'https://4mnjurrvd0ghe.doubao.link/app/app_17kaz7n2yxu/';
   var MANIFEST = 'manifest.json';
@@ -3955,9 +3955,17 @@
 
   function openUrl(u) {
     var b = bridge();
+    try { if (W.mlDiag) W.mlDiag('openUrl', u + ' | openInApp=' + !!(b && typeof b.openInApp === 'function')); } catch (e0) { }
     // 优先在 App 内直接打开（返回键可退回存档页）
     if (b && typeof b.openInApp === 'function') {
-      try { b.openInApp(u); toast('正在打开，按返回键可回来'); return; } catch (e) { }
+      try { b.openInApp(u); toast('正在打开，按返回键可回来'); return; }
+      catch (e) {
+        W.__ml73OpenErr = (e && e.message ? e.message : String(e));
+        try { if (W.mlDiag) W.mlDiag('openInApp失败', W.__ml73OpenErr); } catch (e3) { }
+        toast('内嵌打开失败：' + W.__ml73OpenErr);
+        try { diag(); } catch (e2) { }
+        return;
+      }
     }
     if (b && typeof b.openExternal === 'function') {
       try { b.openExternal(u); toast('已用浏览器打开'); return; } catch (e) { }
@@ -3992,7 +4000,8 @@
           '<button class="btn primary" data-open="' + l.id + '" type="button">直接打开</button>' +
           '<button class="btn ghost" data-copy="' + l.id + '" type="button">复制链接</button></div>';
       }).join('') +
-      '<div class="note" style="margin-top:12px">点「直接打开」会在 App 内加载，按返回键回到本页。在线版和本 App 读写同一种 .imlsave，改完在任意一边导出都能用。</div>';
+      '<div class="note" style="margin-top:12px">点「直接打开」会在 App 内加载，按返回键回到本页。在线版和本 App 读写同一种 .imlsave，改完在任意一边导出都能用。</div>' +
+      '<div class="note" id="ml73WebDiag" style="font-size:11px;opacity:.75">—</div>';
 
     try {
       var hero = $('ml73Hero');
@@ -4041,7 +4050,17 @@
     else bar.appendChild(b);
   }
 
-  function init() { try { build(); } catch (e) { } try { topbarEntry(); } catch (e) { } }
+  function diag() {
+    var b = bridge();
+    var ok = !!(b && typeof b.openInApp === 'function');
+    var ver = '';
+    try { ver = (b && typeof b.getAppInfo === 'function') ? String(b.getAppInfo() || '') : ''; } catch (e) { }
+    var el = $('ml73WebDiag');
+    if (el) el.textContent = '内嵌接口：' + (ok ? '可用' : '不可用（请装 21.15 及以上）') + (ver ? ' · ' + ver : '') +
+      (W.__ml73OpenErr ? ' · 上次错误：' + W.__ml73OpenErr : '');
+  }
+
+  function init() { try { build(); } catch (e) { } try { topbarEntry(); } catch (e) { } setTimeout(diag, 500); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
@@ -4112,6 +4131,110 @@
       mo.observe(document.body, { childList: true, subtree: true });
     } catch (e) { }
   }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+/* ================= V23：自动错误日志 ================= */
+(function () {
+  'use strict';
+  var W = window;
+  function $(id) { return document.getElementById(id); }
+  function bridge() { try { return W.AndroidBridge || null; } catch (e) { return null; } }
+  function has(fn) { var b = bridge(); return !!(b && typeof b[fn] === 'function'); }
+  function log(tag, msg) {
+    try {
+      if (has('logDiag')) { bridge().logDiag(String(tag), String(msg)); return; }
+    } catch (e) { }
+    try { (W.__ml73JsLog = W.__ml73JsLog || []).push(tag + ': ' + msg); } catch (e2) { }
+  }
+  W.mlDiag = log;
+
+  function oneLine(x, max) {
+    var s = String(x == null ? '' : x).replace(/\s+/g, ' ');
+    return s.length > (max || 300) ? s.slice(0, max || 300) + '…' : s;
+  }
+
+  /* ---- 自动捕获 ---- */
+  W.addEventListener('error', function (e) {
+    try {
+      var t = e && e.target;
+      if (t && t !== W && t.tagName) log('js', '资源加载失败 <' + t.tagName + '> ' + (t.src || t.href || ''));
+      else log('js', (e && e.message) + ' @' + (e && e.filename) + ':' + (e && e.lineno));
+    } catch (x) { }
+  }, true);
+  W.addEventListener('unhandledrejection', function (e) {
+    try { log('promise', oneLine((e && e.reason && (e.reason.stack || e.reason.message)) || e.reason)); } catch (x) { }
+  });
+  (function () {
+    var ce = console.error;
+    console.error = function () {
+      try { log('console', oneLine(Array.prototype.join.call(arguments, ' '))); } catch (x) { }
+      return ce.apply(console, arguments);
+    };
+  })();
+
+  /* ---- 界面 ---- */
+  function build() {
+    if ($('ml73LogCard')) return;
+    var host = document.querySelector('main') || document.body;
+    if (!host) return;
+    var c = document.createElement('section');
+    c.className = 'card';
+    c.id = 'ml73LogCard';
+    c.innerHTML =
+      '<div class="card-h"><h3>🧾 错误日志</h3><span class="tip" id="ml73LogTip">自动记录</span></div>' +
+      '<div class="note" id="ml73LogPath">—</div>' +
+      '<div class="row-actions" style="margin-top:8px">' +
+      '<button class="btn" id="ml73LogShow" type="button">查看</button>' +
+      '<button class="btn ghost" id="ml73LogCopy" type="button">复制</button>' +
+      '<button class="btn ghost" id="ml73LogClear" type="button">清空</button></div>' +
+      '<pre id="ml73LogBody" style="margin-top:8px;max-height:220px;overflow:auto;font-size:11px;white-space:pre-wrap;word-break:break-all;opacity:.85">点「查看」读取</pre>';
+    try {
+      var anchor = $('ml73RepairCard');
+      if (anchor && anchor.parentNode) anchor.insertAdjacentElement('afterend', c);
+      else host.appendChild(c);
+    } catch (e) { host.appendChild(c); }
+
+    function refresh() {
+      if (!has('readDiag')) {
+        $('ml73LogBody').textContent = '当前版本不支持日志（需要 21.18 以上）';
+        return;
+      }
+      try {
+        var txt = bridge().readDiag() || '';
+        $('ml73LogBody').textContent = txt || '（日志为空）';
+        $('ml73LogTip').textContent = txt ? (txt.split('\n').length + ' 行') : '空';
+        try { $('ml73LogBody').scrollTop = $('ml73LogBody').scrollHeight; } catch (e) { }
+      } catch (e) {
+        $('ml73LogBody').textContent = '读取失败：' + (e.message || e);
+      }
+    }
+
+    setTimeout(function () {
+      try {
+        if (has('diagPath')) $('ml73LogPath').textContent = bridge().diagPath();
+        else $('ml73LogPath').textContent = '日志文件：/sdcard/Download/DSH-Go/73ml-log.txt';
+      } catch (e) { }
+    }, 300);
+
+    $('ml73LogShow').addEventListener('click', refresh);
+    $('ml73LogCopy').addEventListener('click', function () {
+      var t = $('ml73LogBody').textContent || '';
+      var b = bridge();
+      if (b && typeof b.copyText === 'function') { try { b.copyText(t); } catch (e) { } }
+      $('ml73LogTip').textContent = '已复制';
+    });
+    $('ml73LogClear').addEventListener('click', function () {
+      if (!has('clearDiag')) return;
+      try { bridge().clearDiag(); } catch (e) { }
+      $('ml73LogBody').textContent = '（已清空）';
+      $('ml73LogTip').textContent = '空';
+    });
+    W.mlDiagRefresh = refresh;
+  }
+
+  function init() { try { build(); } catch (e) { } }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
