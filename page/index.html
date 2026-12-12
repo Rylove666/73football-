@@ -430,9 +430,10 @@
    所有修改都以「包装既有函数」的方式实现，不重写页面原有实现，避免与后续线上版本冲突。 */
 (function () {
   if (window.__ML73_V141__) return;
+  window.__ML73_LITE = true;   // V22 精简版：去掉管理/社区/订阅/代理
   window.__ML73_V141__ = true;
 
-  var VERSION = '21.19';
+  var VERSION = '22.0';
   try { window.__ML73_VER__ = VERSION; } catch (e) { }
   var CHANNEL = 'https://4mnjurrvd0ghe.doubao.link/app/app_17kaz7n2yxu/';
   var MANIFEST = 'manifest.json';
@@ -1706,8 +1707,6 @@
       '<div class="note">右上角「检查更新」= <b>APK 更新</b>（GitHub Releases）；右下角悬浮按钮 = <b>网页更新</b>（拉线上页面比对内容）。</div>' +
       '<div class="field"><label>更新源 <span class="unit">GitHub 用户名/仓库名，或 update.json 地址</span></label>' +
       '<input id="updSrc" placeholder="例如 Rylove666/73football-"></div>' +
-      '<div class="field"><label>代理 <span class="unit">可选，host:port</span></label>' +
-      '<input id="updProxy" placeholder="127.0.0.1:7890 或 socks5://127.0.0.1:1080"></div>' +
       '<div class="row-actions">' +
       '<button class="btn primary" id="btnUpdSave" type="button">保存</button>' +
       '<button class="btn" id="btnUpdCheck" type="button">检查 APK 更新</button>' +
@@ -1724,7 +1723,7 @@
     host.insertBefore(card, host.firstChild);   // 放在最上面，第一屏可见
 
     try { $('updSrc').value = localStorage.getItem('73ml.updSrc') || ''; } catch (e) { }
-    try { $('updProxy').value = localStorage.getItem('73ml.proxy') || ''; } catch (e) { }
+    try { if ($('updProxy')) $('updProxy').value = localStorage.getItem('73ml.proxy') || ''; } catch (e) { }
     setSrcLine(currentSource());
     bindLongPress($('updSrcLine'), currentSource);
 
@@ -1738,7 +1737,7 @@
 
     $('btnUpdSave').addEventListener('click', function () {
       var url = String($('updSrc').value || '').trim();
-      var pxy = String($('updProxy').value || '').trim();
+      var pxy = $('updProxy') ? String($('updProxy').value || '').trim() : '';
       var isRepo = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(url);
       if (url && !isRepo && !/^https?:\/\//i.test(url)) { toast('填「用户名/仓库名」或 http(s) 完整地址'); return; }
       if (pxy && !/^(https?:\/\/|socks5?:\/\/)?[^:\/\s]+:\d{1,5}$/i.test(pxy)) { toast('代理格式：host:port 或 socks5://host:port'); return; }
@@ -2107,6 +2106,7 @@
 
   /* ---------- 4. 订阅解析（挂在更新设置卡片里） ---------- */
   function buildSubUI() {
+    if (window.__ML73_LITE) return;   // V22 已移除
     var card = $('ml73UpdCard');
     if (!card || $('ml73Sub')) return;
     var box = document.createElement('div');
@@ -2188,6 +2188,7 @@
   }
 
   function buildCommunity() {
+    if (window.__ML73_LITE) return;   // V22 已移除
     if ($('ml73Comm')) return;
     var page = document.createElement('div');
     page.id = 'ml73Comm';
@@ -2721,6 +2722,7 @@
 
   /* 管理员后台：改策略 */
   function buildPolicyAdmin() {
+    if (window.__ML73_LITE) return;   // V22 已移除
     if ($('ml73PolicyCard')) return;
     var host = document.querySelector('main') || document.body;
     if (!host) return;
@@ -3366,6 +3368,7 @@
   }
 
   function buildFeedback() {
+    if (window.__ML73_LITE) return;   // V22 已移除
     if ($('ml73Fb')) return;
     var page = document.createElement('div');
     page.id = 'ml73Fb';
@@ -4035,6 +4038,7 @@
   }
 
   function topbarEntry() {
+    if (window.__ML73_LITE) return;   // V22 已移除顶栏按钮
     if ($('ml73WebBtn')) return;
     var bar = document.querySelector('.sk-topbar, .topbar, header .bar, header');
     if (!bar) return;
@@ -4235,6 +4239,171 @@
   }
 
   function init() { try { build(); } catch (e) { } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+/* ================= V22：精简版界面（QQ 群 / 邮箱反馈 / 声明 / 动画） ================= */
+(function () {
+  'use strict';
+  var W = window;
+  function $(id) { return document.getElementById(id); }
+  function bridge() { try { return W.AndroidBridge || null; } catch (e) { return null; } }
+  function toast(t) {
+    var el = $('ml73Toast');
+    if (!el) { el = document.createElement('div'); el.id = 'ml73Toast'; el.className = 'ml73-toast'; document.body.appendChild(el); }
+    el.textContent = t; el.classList.add('on');
+    clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('on'); }, 2400);
+  }
+  function copy(t) {
+    var b = bridge();
+    if (b && typeof b.copyText === 'function') { try { b.copyText(t); return true; } catch (e) { } }
+    try { if (navigator.clipboard) { navigator.clipboard.writeText(t); return true; } } catch (e) { }
+    return false;
+  }
+  function openUrl(u) {
+    var b = bridge();
+    if (b && typeof b.openInApp === 'function') { try { b.openInApp(u); return; } catch (e) { } }
+    if (b && typeof b.openExternal === 'function') { try { b.openExternal(u); return; } catch (e) { } }
+    try { W.open(u, '_blank'); } catch (e) { }
+  }
+
+  var QQ1 = '1136614140';
+  var QQ2 = '1139610167';
+  var QQ1_LINK = 'https://qun.qq.com/universal-share/share?ac=1&authKey=fB67aHxDI6B2%2F4jeMs6YjjzQro7iCKtOmVcMlmLuIRxj4txWCCF2y15OcQUzTtGK&busi_data=eyJncm91cENvZGUiOiIxMTM2NjE0MTQwIiwidG9rZW4iOiJuOGFad2NpQXQ5dGNYZTFYcGFobytUbzhnSHd3Ynd0aWlNVGFBUk8vMlpOQk9oNkV1bDFEWUEwTThaYm5tK0I1IiwidWluIjoiNTUxNTY3NzkwIn0%3D&data=ujSydH1Y4ffM3RIdmTHV7hi3qt3BYFnyOt52vdIZ894adjVGYfmUswwIZFSzu5QcWEW01tZenrgJNVBz_0ZHlg&svctype=4&tempid=h5_group_info';
+  var MAIL = '551567790@qq.com';
+  var NOTICE = '本软件仅供学习交流使用，请勿用于商业用途，倒狗 sm！发现倒狗请谴责他';
+
+  /* ---------- 样式 ---------- */
+  function injectCss() {
+    if ($('ml73V22Css')) return;
+    var st = document.createElement('style');
+    st.id = 'ml73V22Css';
+    st.textContent =
+      '@keyframes ml73In{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}' +
+      '@keyframes ml73Glow{0%{box-shadow:0 0 0 0 rgba(120,170,255,.45)}70%{box-shadow:0 0 0 14px rgba(120,170,255,0)}100%{box-shadow:0 0 0 0 rgba(120,170,255,0)}}' +
+      '@keyframes ml73Marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}' +
+      '@keyframes ml73Splash{0%{opacity:0;transform:scale(.9)}35%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.06)}}' +
+      '.ml73-splash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;' +
+      'background:radial-gradient(circle at 50% 40%,#1a2340,#07090f 70%);animation:ml73Splash 1.25s ease forwards;pointer-events:none}' +
+      '.ml73-splash b{font-size:42px;letter-spacing:6px;color:#eaf1ff;text-shadow:0 0 22px rgba(110,160,255,.65)}' +
+      '.ml73-splash span{margin-top:10px;font-size:12.5px;color:#8fa6c8;letter-spacing:2px}' +
+      '.ml73-marquee{position:fixed;left:0;right:0;bottom:0;z-index:9998;overflow:hidden;background:linear-gradient(90deg,rgba(24,30,46,.95),rgba(12,16,26,.95));' +
+      'border-top:1px solid rgba(120,150,200,.25);padding:5px 0;pointer-events:none}' +
+      '.ml73-marquee div{display:inline-block;white-space:nowrap;font-size:12px;color:#ffd479;animation:ml73Marquee 22s linear infinite}' +
+      '.ml73-marquee span{padding:0 42px}' +
+      '.ml73-v22card{animation:ml73In .5s ease both}' +
+      '.ml73-qq{display:flex;align-items:center;gap:10px;margin-top:10px}' +
+      '.ml73-qq b{font-size:19px;letter-spacing:1px;color:#7fd1ff}' +
+      '.ml73-notice{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(255,90,90,.10);border:1px solid rgba(255,120,120,.35);' +
+      'color:#ffb3b3;font-size:12.5px;line-height:1.6}';
+    document.head.appendChild(st);
+  }
+
+  /* ---------- 启动动画 ---------- */
+  function splash() {
+    if ($('ml73Splash')) return;
+    var d = document.createElement('div');
+    d.id = 'ml73Splash';
+    d.className = 'ml73-splash';
+    d.innerHTML = '<b>73ML</b><span>存档修改器 · 精简版</span>';
+    document.body.appendChild(d);
+    setTimeout(function () { try { d.remove(); } catch (e) { } }, 1500);
+  }
+
+  /* ---------- 滚动弹幕 ---------- */
+  function marquee() {
+    if ($('ml73Marquee')) return;
+    var d = document.createElement('div');
+    d.id = 'ml73Marquee';
+    d.className = 'ml73-marquee';
+    var one = '<span>' + NOTICE + '</span><span>QQ群 1：' + QQ1 + '</span><span>QQ群 2：' + QQ2 + '</span><span>反馈邮箱：' + MAIL + '</span>';
+    d.innerHTML = '<div>' + one + one + '</div>';
+    document.body.appendChild(d);
+  }
+
+  /* ---------- QQ 群 / 反馈 / 声明 ---------- */
+  function card() {
+    if ($('ml73V22Card')) return;
+    var host = document.querySelector('main') || document.body;
+    if (!host) return;
+    var c = document.createElement('section');
+    c.className = 'card ml73-v22card';
+    c.id = 'ml73V22Card';
+    c.innerHTML =
+      '<div class="card-h"><h3>👥 加入交流群</h3><span class="tip">复制群号或直接点链接</span></div>' +
+      '<div class="ml73-qq"><span>一群</span><b>' + QQ1 + '</b>' +
+      '<button class="btn primary" data-join="1" type="button">加入群聊</button>' +
+      '<button class="btn ghost" data-copy="' + QQ1 + '" type="button">复制</button></div>' +
+      '<div class="ml73-qq"><span>二群</span><b>' + QQ2 + '</b>' +
+      '<button class="btn" data-join="2" type="button">加入群聊</button>' +
+      '<button class="btn ghost" data-copy="' + QQ2 + '" type="button">复制</button></div>' +
+      '<div class="card-h" style="margin-top:14px"><h3>✉️ 问题反馈</h3><span class="tip">发邮件给我</span></div>' +
+      '<div class="note">点下面的按钮会用邮件 App 打开，收件人已经填好 <b>' + MAIL + '</b>。' +
+      '把问题写清楚（哪一步、什么存档、看到什么），我会逐条回。</div>' +
+      '<div class="row-actions"><button class="btn primary" id="ml73MailBtn" type="button">写邮件反馈</button>' +
+      '<button class="btn ghost" data-copy="' + MAIL + '" type="button">复制邮箱</button></div>' +
+      '<div class="ml73-notice">' + NOTICE + '</div>';
+    try {
+      var hero = $('ml73Hero');
+      if (hero && hero.parentNode) hero.insertAdjacentElement('afterend', c);
+      else if (host.firstChild) host.insertBefore(c, host.firstChild);
+      else host.appendChild(c);
+    } catch (e) { host.appendChild(c); }
+
+    [].forEach.call(c.querySelectorAll('[data-copy]'), function (b) {
+      b.addEventListener('click', function () {
+        var v = b.getAttribute('data-copy');
+        toast(copy(v) ? ('已复制 ' + v) : ('复制失败，请手动复制：' + v));
+      });
+    });
+    [].forEach.call(c.querySelectorAll('[data-join]'), function (b) {
+      b.addEventListener('click', function () {
+        var which = b.getAttribute('data-join');
+        if (which === '1') { openUrl(QQ1_LINK); return; }
+        // 二群没有分享链接：复制群号并打开 QQ 找群
+        copy(QQ2);
+        toast('二群号已复制，去 QQ 搜群添加');
+        setTimeout(function () { openUrl('https://qun.qq.com/'); }, 400);
+      });
+    });
+    $('ml73MailBtn').addEventListener('click', function () {
+      var body = '';
+      try {
+        if (W.mlDiagInfo) body = W.mlDiagInfo();
+      } catch (e) { }
+      if (!body) body = '（在这里写你遇到的问题：哪一步 / 哪个存档 / 看到什么）';
+      var url = 'mailto:' + MAIL + '?subject=' + encodeURIComponent('73ML 问题反馈') + '&body=' + encodeURIComponent(body);
+      openUrl(url);
+    });
+  }
+
+  /* ---------- 清掉旧卡片（万一旧版本残留） ---------- */
+  function cleanup() {
+    ['ml73PolicyCard', 'ml73Comm', 'ml73Fb', 'ml73WebBtn'].forEach(function (id) {
+      var el = $(id);
+      if (el && el.parentNode) { try { el.parentNode.removeChild(el); } catch (e) { } }
+    });
+    [].forEach.call(document.querySelectorAll('main .card, body > .card'), function (el) {
+      var h = el.querySelector('h3');
+      if (!h) return;
+      var t = String(h.textContent || '');
+      if (/管理后台|授权服务器|强制授权|在线设备|测试模式|社区|Bug 反馈/.test(t)) {
+        try { el.parentNode.removeChild(el); } catch (e) { }
+      }
+    });
+  }
+
+  function init() {
+    injectCss();
+    splash();
+    cleanup();
+    card();
+    marquee();
+    setTimeout(cleanup, 800);
+    setTimeout(cleanup, 2000);
+    setTimeout(marquee, 2000);
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
