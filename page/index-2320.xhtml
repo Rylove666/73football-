@@ -1,0 +1,889 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="theme-color" content="#0a0f17"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="73ML修改器"/>
+<title>73ML 存档修改器 · v21</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<style>
+  :root{
+    --bg:#0a0f17; --bg2:#0e1621; --card:#131d2b; --card2:#172334;
+    --line:rgba(255,255,255,.07); --text:#e8eef7; --sub:#8fa0b6;
+    --acc:#00d97e; --acc2:#22e6a0; --warn:#ffb648; --danger:#ff6b6b;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(0,217,126,.16), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(64,120,255,.14), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    font-size:13px; line-height:1.55; padding-bottom:40px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(10,15,23,.82);border-bottom:1px solid var(--line)}
+  .topbar-in{max-width:980px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,var(--acc),#0b8f5a);display:grid;place-items:center;font-weight:800;font-size:15px;color:#04120c;letter-spacing:-.5px;flex:0 0 auto}
+  .topbar h1{font-size:15px;font-weight:700;letter-spacing:.3px}
+  .ver{font-size:11px;color:var(--sub);border:1px solid var(--line);padding:2px 8px;border-radius:20px}
+  main{max-width:980px;margin:0 auto;padding:18px}
+
+  .drop{border:1.5px dashed rgba(0,217,126,.4);border-radius:18px;background:rgba(0,217,126,.05);
+    padding:32px 20px;text-align:center;cursor:pointer;transition:.2s;display:block;color:inherit;text-decoration:none}
+  .drop:hover,.drop.over{background:rgba(0,217,126,.11);border-color:var(--acc)}
+  .drop .big{font-size:34px;margin-bottom:8px}
+  .drop h2{font-size:17px;margin-bottom:6px}
+  .drop p{color:var(--sub);font-size:13px}
+  .drop .pick{display:inline-block;margin-top:16px;background:linear-gradient(145deg,var(--acc),#08a862);
+    color:#04120c;font-weight:700;padding:11px 20px;border-radius:12px;font-size:14px}
+  .drop .hint{margin-top:14px;font-size:12px;color:var(--sub)}
+  .badge-local{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:12px;color:var(--acc);
+    border:1px solid rgba(0,217,126,.35);border-radius:20px;padding:3px 10px;background:rgba(0,217,126,.08)}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-top:14px}
+  .card-h{display:flex;align-items:baseline;gap:10px;margin-bottom:4px;flex-wrap:wrap}
+  .card-h h3{font-size:14px;font-weight:700}
+  .card-h .tip{font-size:12px;color:var(--sub)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  @media(max-width:680px){.grid2,.grid3,.grid4{grid-template-columns:1fr 1fr}.grid5{grid-template-columns:repeat(2,1fr)}}
+
+   .field{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .sw{position:relative;display:inline-block;width:52px;height:28px;flex:0 0 auto}
+.sw input{opacity:0;width:0;height:0}
+.sw i{position:absolute;inset:0;background:#2a3444;border-radius:14px;transition:.15s;cursor:pointer}
+.sw i:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s}
+.sw input:checked + i{background:#22e6a0}
+.sw input:checked + i:before{transform:translateX(24px)}
+.field label{font-size:11px;color:var(--sub);display:flex;gap:6px;align-items:center}
+  .field .unit{color:#5d6f86;font-size:11px}
+  input[type=number],select{background:var(--bg2);border:1px solid var(--line);color:var(--text);
+    border-radius:10px;padding:8px 10px;font-size:13px;font-family:inherit;width:100%;outline:none;transition:.15s}
+  input[type=number]:focus,select:focus{border-color:rgba(0,217,126,.55);box-shadow:0 0 0 3px rgba(0,217,126,.12)}
+
+  .btn{border:1px solid var(--line);background:var(--card2);color:var(--text);padding:9px 14px;border-radius:10px;
+    font-size:12.5px;font-family:inherit;cursor:pointer;transition:.15s}
+  .btn:hover{border-color:rgba(0,217,126,.5);background:#1b2a3c}
+  .btn.primary{background:linear-gradient(145deg,var(--acc),#08a862);border:none;color:#04120c;font-weight:700}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.ghost{background:transparent}
+  .btn.small{padding:6px 10px;font-size:12px;border-radius:8px}
+  .row-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+
+  .overview{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+  @media(max-width:680px){.overview{grid-template-columns:1fr 1fr}}
+  .ov{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+  .ov span{display:block}
+  .ov .k{font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ov .v{font-size:14px;font-weight:700;margin-top:2px;letter-spacing:.3px;word-break:break-all}
+  .ov .v.acc{color:var(--acc)}
+
+  .prow{display:grid;grid-template-columns:48px 1fr 86px 96px 76px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+  .prow:last-child{border-bottom:none}
+  .prow.head{font-size:11px;color:var(--sub)}
+  .num{width:34px;height:28px;border-radius:8px;background:var(--card2);display:grid;place-items:center;font-size:12px;font-weight:700;color:#c9d6e6}
+  .pname{display:flex;flex-direction:column;min-width:0}
+  .pname b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pname i{font-style:normal;font-size:11px;color:var(--sub)}
+  .gk-tag{display:inline-block;font-size:10px;color:var(--warn);border:1px solid rgba(255,182,72,.35);border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:1px}
+  .prow input{padding:7px 9px;font-size:13px}
+  @media(max-width:680px){
+    .prow{grid-template-columns:40px 1fr 70px 84px;gap:6px}
+    .prow .statcell{display:none}
+  }
+
+  .yrow{display:grid;grid-template-columns:1fr 46px 58px 74px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+  .yrow:last-child{border-bottom:none}
+  .yrow.head{font-size:11px;color:var(--sub)}
+  .tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:5px;background:rgba(0,217,126,.12);color:var(--acc2)}
+
+  .note{font-size:12px;color:var(--sub);background:rgba(255,255,255,.03);border-left:2px solid rgba(0,217,126,.5);padding:10px 12px;border-radius:0 8px 8px 0;margin-top:12px;line-height:1.65}
+  .note b{color:#c9d6e6}
+  .warn{color:var(--warn)}
+  .logline{font-size:12px;color:var(--sub);margin-top:10px;min-height:18px;word-break:break-all}
+  .logline b{color:var(--acc2)}
+  .errbox{background:rgba(255,107,107,.08);border:1px solid rgba(255,107,107,.4);color:#ffc9c9;
+    border-radius:10px;padding:12px 14px;font-size:13px;margin-top:14px;line-height:1.7}
+  .errbox b{color:#ff9a9a}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#16202e;
+    border:1px solid rgba(0,217,126,.45);color:var(--text);padding:10px 16px;border-radius:10px;font-size:13px;
+    opacity:0;pointer-events:none;transition:.25s;z-index:40;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .quicknav{position:sticky;top:56px;z-index:18;background:rgba(10,15,23,.92);backdrop-filter:blur(12px);
+    border:1px solid var(--line);border-radius:12px;margin:0 0 12px;padding:6px;overflow-x:auto;white-space:nowrap;
+    scrollbar-width:none}
+  .quicknav::-webkit-scrollbar{display:none}
+  .qbtn{display:inline-flex;align-items:center;gap:5px;border:1px solid transparent;background:transparent;color:var(--sub);
+    padding:7px 10px;border-radius:9px;font-size:12px;font-family:inherit;cursor:pointer;white-space:nowrap}
+  .qbtn b{color:#5d6f86;font-size:10px;font-weight:600}
+  .qbtn.on{background:rgba(0,217,126,.14);border-color:rgba(0,217,126,.35);color:var(--acc2)}
+  .qbtn.on b{color:var(--acc2)}
+  .qhint{display:block;font-size:10.5px;color:#5d6f86;padding:4px 8px 0;white-space:nowrap}
+  @media(max-width:680px){.quicknav{top:92px}.qbtn{padding:7px 8px;font-size:11.5px}}
+  .limitmask{position:fixed;inset:0;z-index:60;background:rgba(2,7,14,.72);backdrop-filter:blur(4px);
+    display:flex;align-items:center;justify-content:center;padding:20px}
+  .limitbox{width:min(440px,100%);background:#111b28;border:1px solid rgba(255,107,107,.55);border-radius:14px;
+    box-shadow:0 18px 60px rgba(0,0,0,.55);padding:16px 18px}
+  .limitbox h3{margin:0 0 10px;font-size:16px;color:#ffb0b0}
+  .limitbox .limitmsg{font-size:13px;line-height:1.75;color:#c9d6e6;max-height:50vh;overflow:auto}
+  .limitbox .limitmsg b{color:#ff8f8f}
+  .limitbox .row-actions{margin-top:14px;justify-content:flex-end}
+  .hidden{display:none!important}
+  .foot{max-width:980px;margin:18px auto 0;padding:0 18px;color:#5f7290;font-size:11.5px;line-height:1.7}
+  .foot b{color:#8fa0b6}
+  .dlbox{margin-top:10px;font-size:12.5px}
+  .dlbox a{color:var(--acc2)}
+  .hint{font-size:10px;color:#8494aa;line-height:1.45;margin-top:3px}
+  .updbar{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:30;display:flex;gap:12px;align-items:center;background:#132033;border:1px solid rgba(0,217,126,.5);border-radius:12px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.45);font-size:12px}
+  .updbar.hidden{display:none}
+
+  /* ===== v20.14 界面风格 / 作者与社群入口 ===== */
+  body.theme-tactical{
+    --bg:#071018; --bg2:#0b1722; --card:#0e1c29; --card2:#132638;
+    --line:rgba(255,180,120,.13); --acc:#ff8a3d; --acc2:#ffb36b;
+    background:
+      radial-gradient(1100px 600px at 8% -10%, rgba(255,138,61,.15), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(54,130,255,.12), transparent 60%),
+      var(--bg);
+  }
+  body.theme-tactical .logo{background:linear-gradient(145deg,#ff8a3d,#a83f11);color:#1b0b02}
+  body.theme-tactical .drop{border-color:rgba(255,138,61,.4);background:rgba(255,138,61,.05)}
+  body.theme-tactical .drop .pick{background:linear-gradient(145deg,#ff8a3d,#b65016);color:#1b0b02}
+  body.theme-tactical .badge-local{color:var(--acc2);border-color:rgba(255,138,61,.35);background:rgba(255,138,61,.08)}
+  body.theme-minimal{
+    --bg:#0d1117; --bg2:#141a22; --card:#171d26; --card2:#1d2531;
+    --line:rgba(255,255,255,.09); --acc:#5ea1ff; --acc2:#8fc0ff; --radius:8px;
+    background:var(--bg);
+  }
+  body.theme-minimal .topbar{background:rgba(13,17,23,.9);backdrop-filter:blur(8px)}
+  body.theme-minimal .logo{background:linear-gradient(145deg,#4c7dff,#274bb3);color:#fff}
+  body.theme-minimal .drop{border-color:rgba(94,161,255,.35);background:rgba(94,161,255,.04)}
+  body.theme-minimal .drop .pick{background:linear-gradient(145deg,#5ea1ff,#2f63c9);color:#fff}
+  body.theme-minimal .badge-local{color:var(--acc2);border-color:rgba(94,161,255,.3);background:rgba(94,161,255,.06)}
+  body.theme-minimal .card,body.theme-minimal .topbar{border-radius:8px}
+  .foot-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;color:#7184a0}
+  .foot-line .author{color:#c8d6ea}
+  .foot-line .sep{opacity:.45}
+  .foot-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .foot-actions .btn{font-size:11.5px;padding:5px 10px}
+  .style-wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px;color:#7184a0}
+  .stylebtn{border:1px solid var(--line);background:var(--bg2);color:var(--sub);border-radius:20px;padding:4px 10px;font-size:11px;cursor:pointer}
+  .stylebtn.on{border-color:var(--acc);color:var(--acc2);background:rgba(255,255,255,.04)}
+  .qqfab{position:fixed;right:16px;bottom:18px;z-index:35;width:45px;height:45px;border-radius:15px;border:1px solid rgba(18,183,245,.5);background:linear-gradient(145deg,#12b7f5,#0872b8);color:#fff;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  .qqfab small{display:block;font-size:8px;font-weight:500;line-height:1;margin-top:1px}
+  .limitbox.info{border-color:rgba(94,161,255,.5)}
+  .limitbox.info h3{color:#cfe2ff}
+  .info .notice{font-size:12.5px;line-height:1.85;color:#b9c9dc}
+  .info .notice b{color:#ffd28a}
+  .info .qqnum{font-size:22px;color:var(--acc2);letter-spacing:1px;font-weight:800}
+  @media(max-width:520px){.qqfab{right:10px;bottom:12px;width:40px;height:40px}.foot-actions{gap:6px}}
+
+    .want-gallery{margin-top:10px;padding:10px;border:1px solid #2a3a4e;border-radius:12px;background:#070d16}
+    .cg-sec{padding:9px 0 6px;border-bottom:1px dashed #1c2a3d;scroll-margin-top:140px}
+    .cg-head{margin-bottom:8px;line-height:1.55;font-size:13px}
+    .cg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(127px,1fr));gap:8px}
+    .card-thumb{position:relative;cursor:pointer;border:1px solid #24344a;border-radius:10px;overflow:hidden;background:#0b1320;transition:border-color .15s,transform .15s,box-shadow .15s}
+    .card-thumb:hover{border-color:#3f6a8f;transform:translateY(-1px)}
+    .card-thumb.selected{border-color:#ffd23f;box-shadow:0 0 0 1px #ffd23f inset,0 0 14px rgba(255,210,63,.22)}
+    .card-thumb .ct-img{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;object-position:center;background:#070c14}
+    .ct-check{position:absolute;top:5px;right:5px;width:19px;height:19px;border-radius:50%;background:#ffd23f;color:#141a10;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s;z-index:2}
+    .card-thumb.selected .ct-check{opacity:1}
+    .ct-body{padding:6px 7px 8px;line-height:1.35;background:linear-gradient(180deg,#0b1320,#0a1019)}
+    .ct-name{font-size:11.5px;font-weight:700;color:#eaf2ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .ct-sum{font-size:10px;color:#8fa0b6;margin-top:2px}
+    .ct-sum b{color:#ffb648;font-size:11.5px;font-weight:800;letter-spacing:.2px}
+    .ct-type{display:inline-block;margin-top:5px;padding:1px 5px;border-radius:4px;font-size:9.5px;font-weight:700;border:1px solid rgba(255,255,255,.18)}
+    .ct-pack{font-size:9.5px;color:#7f8fa3;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+</style>
+
+<link rel="manifest" href="./manifest.webmanifest"/>
+<link rel="apple-touch-icon" href="./icon-180.png"/>
+<style>
+  input,select,textarea{font-size:16px!important}
+  .ml73-marquee{bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+</style>
+
+</head>
+<body class="theme-green">
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="logo">73</div>
+    <div style="min-width:0">
+      <h1>73ML 大师联赛存档修改器</h1>
+      <div style="font-size:11.5px;color:var(--sub)">适配 <b style="color:#8fa0b6">73ml-save v1 · schema 6</b></div>
+    </div>
+    <div style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span class="ver" id="dirtyTag" style="display:none;color:#ffb648;border-color:rgba(255,182,72,.35)">● 未导出</span>
+      <span class="ver" id="verTag">未载入</span>
+      <button class="btn small ghost" id="btnCheckUpd">检查更新</button>
+      <button class="btn small ghost" id="btnLogs">日志</button>
+      <button class="btn small hidden" id="btnInstall" style="background:rgba(0,217,126,.14);border-color:rgba(0,217,126,.45);color:#22e6a0">⬇ 安装 App</button>
+      <button class="btn small ghost hidden" id="btnReload">重新载入</button>
+    </div>
+  </div>
+</header>
+
+<div id="logMask" class="limitmask hidden" role="dialog" aria-modal="true">
+  <div class="limitbox" style="max-width:660px;width:94vw">
+    <h3 id="logTitle">运行日志</h3>
+    <div style="display:flex;gap:8px;margin:2px 0 8px">
+      <button class="btn small primary" id="logTabErr" type="button">错误日志</button>
+      <button class="btn small ghost" id="logTabFix" type="button">修复日志</button>
+    </div>
+    <div id="logBody" style="max-height:56vh;overflow:auto;font-size:12px;line-height:1.7"/>
+    <div class="row-actions">
+      <button class="btn small ghost" id="logCopy" type="button">复制</button>
+      <button class="btn small ghost" id="logClear" type="button">清空错误日志</button>
+      <button class="btn primary" id="logClose" type="button">关闭</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <!-- 上传 -->
+  <section id="uploadPanel">
+    <label class="drop" id="drop" for="fileInput">
+      <div class="big">📦</div>
+      <h2>上传存档文件修改</h2>
+      <p>点这里选文件，或把文件拖进来</p>
+      <span class="pick">上传 .imlsave 存档</span>
+      <div class="badge-local">🔒 本机解析，不上传服务器</div>
+      <div class="hint" id="capHint">支持 .imlsave / .gz / 已解压的 .json</div>
+    </label>
+    <input type="file" id="fileInput" class="sr-only" multiple="false"/>
+    <div class="row-actions" style="justify-content:center;margin-top:12px">
+      <button class="btn" id="btnPick" type="button">选择文件（备用入口）</button>
+      <button class="btn ghost" id="btnPaste" type="button">粘贴 JSON 文本</button>
+    </div>
+    <div id="pasteBox" class="hidden card" style="margin-top:12px">
+      <div class="field"><label>把存档 JSON 文本粘进来（已解压的明文）</label>
+        <textarea id="pasteArea" rows="5" style="background:var(--bg2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px;font-family:ui-monospace,Menlo,monospace;font-size:12px;resize:vertical"/>
+      <div class="hint">粘贴已解压的明文 JSON（体积大，优先用上面的选文件）。</div></div>
+      <div class="row-actions"><button class="btn primary" id="btnPasteGo" type="button">解析粘贴内容</button></div>
+    </div>
+    <div class="errbox hidden" id="errBox"/>
+    <div class="note" id="installNote">
+      <b>当 App 用：</b>安卓 Chrome 打开后点右上角「⬇ 安装 App」（没出现就用菜单 →「安装应用」/「添加到主屏幕」）；iPhone Safari → 分享 →「添加到主屏幕」。装好后像 App 一样全屏打开，断网也能用（页面自带全部逻辑，不依赖服务器）。
+    </div>
+    <div class="card" id="installCard">
+      <div class="card-h"><h3>📲 安装到桌面</h3><span class="tip">装完是独立图标，不带浏览器地址栏</span></div>
+      <div class="note" style="line-height:1.8">
+        <b>安卓 Chrome</b>：点右上角「⬇ 安装 App」；没出现就走 菜单 →「安装应用」或「添加到主屏幕」。<br/>
+        <b>iPhone</b>：Safari 打开 → 分享 →「添加到主屏幕」；必须用 Safari，Chrome 不行。<br/>
+        <b>电脑</b>：Chrome/Edge 地址栏右侧「安装」图标，或菜单 →「安装 73ML 修改器」。<br/>
+        <span style="color:#8fa0b6">装好后自动进入全屏模式；本页有更新时，会弹出「发现新版本」横幅。</span>
+      </div>
+    </div>
+
+    <div class="note" id="uploadHelp">
+      <b>三种上传方式，任选其一：</b>① 点上方绿色按钮；② 点「选择文件（备用入口）」；③ 把文件用聊天/网盘发给自己，再从系统文件选择器里打开它。<br/>
+      手机端若点击无反应，多为网页壳不支持文件选择器：请在<b>系统浏览器</b>（Chrome / 三星浏览器 / Safari）里打开本页，或把本页「添加到主屏幕」后作为 App 使用。
+    </div>
+  </section>
+
+  <section id="infoPanel" class="hidden">
+    <nav class="quicknav" id="quickNav" aria-label="快捷选择修改区域">
+      <button class="qbtn on" type="button" data-tab="all" data-key="0"><b>0</b>全部</button>
+      <button class="qbtn" type="button" data-tab="team" data-key="1"><b>1</b>球队</button>
+      <button class="qbtn" type="button" data-tab="squad" data-key="2"><b>2</b>阵容</button>
+      <button class="qbtn" type="button" data-tab="youth" data-key="3"><b>3</b>青训 / 入队</button>
+      <button class="qbtn" type="button" data-tab="transfer" data-key="4"><b>4</b>转会 / 合同</button>
+      <button class="qbtn" type="button" data-tab="data" data-key="5"><b>5</b>体检 / 备份</button>
+      <button class="qbtn" type="button" data-tab="free" data-key="6"><b>6</b>自由球员</button>
+      <span class="qhint">按 0–6 切换独立区域；输入框内不会触发快捷键</span>
+    </nav>
+    <div class="card">
+      <div class="card-h"><h3>存档概览</h3><span class="tip" id="fileName"/></div>
+      <div class="overview">
+        <div class="ov"><span class="k">球队</span><span class="v" id="ovTeam">-</span></div>
+        <div class="ov"><span class="k">联赛 / 赛季 / 轮次</span><span class="v" id="ovComp">-</span></div>
+        <div class="ov"><span class="k">转会预算</span><span class="v acc" id="ovBudget">-</span></div>
+        <div class="ov"><span class="k">阵容 / 周薪合计</span><span class="v" id="ovSquad">-</span></div>
+      </div>
+    </div>
+
+    <!-- 资金 -->
+    <div class="card">
+      <div class="card-h"><h3>💰 资金与工资帽</h3><span class="tip">预算单位：百万欧（30 = €30.0M）</span></div>
+      <div class="grid3">
+        <div class="field"><label>转会预算 <span class="unit">百万欧</span></label><input type="number" id="inBudget" step="0.1" min="0" max="9999"/><div class="hint">直接写 meta.iml_finance_v1.budget（百万欧）。转会窗可用额度，引擎可能按周结算覆盖。</div></div>
+        <div class="field"><label>工资帽 <span class="unit">千欧 / 周</span></label><input type="number" id="inWageCap" step="1" min="0" max="9999"/><div class="hint">球队周薪上限（千欧/周），写 clubs[team].wage_cap；太低会导致续约/引援失败。</div></div>
+        <div class="field"><label>教练账户现金 <span class="unit">欧元</span></label><input type="number" id="inCash" step="1" min="0" max="999999999"/><div class="hint">教练个人账户余额（欧元），用于教练课程、投注等支出。</div></div>
+      </div>
+      <div class="row-actions"><button class="btn" id="btnBudget">写入资金</button></div>
+      <div class="note"><b>可覆盖风险：</b>转会预算会被每周财务结算重算（存档里有 <b>fin_settled_to / ledger / ops</b> 这类结算指针），写入后能立即显示，但推进比赛日后可能被系统改回。教练现金已同步补一条 adjust 流水，账实一致、不易被覆盖。<br/><b>上限保护：</b>转会预算 ≤ 9999（百万欧）、工资帽 ≤ 9999（千欧/周）、教练余额 ≤ 999,999,999 欧元；超过会弹窗拦截，不会写入存档。</div>
+    </div>
+
+    <!-- 全队 -->
+    <div class="card">
+      <div class="card-h"><h3>👥 全队批量修改</h3><span class="tip">作用于阵容内全部球员</span></div>
+      <div class="grid3">
+        <div class="field"><label>统一周薪 <span class="unit">千欧 / 周</span></label><input type="number" id="inWageAll" step="1" min="0" max="999" placeholder="例如 5"/><div class="hint">全队每人周薪，单位千欧/周（填 5 = 每周 5K），逐人写进合同。</div></div>
+        <div class="field"><label>统一评价 <span class="unit">0–130+</span></label><input type="number" id="inOvrAll" step="1" min="0" max="130" placeholder="例如 130"/><div class="hint">球员总评 _overall（可到 130+）。只改显示值，引擎可能按 14 项参数重算。</div></div>
+        <div class="field"><label>技术数值 <span class="unit">0–99</span></label><input type="number" id="inStatAll" step="1" min="0" max="99" placeholder="99"/><div class="hint">14 项技术参数统一值（0–99），直接决定球员场上能力。</div></div>
+      </div>
+      <div class="row-actions">
+        <button class="btn" id="btnWageAll">应用周薪</button>
+        <button class="btn" id="btnOvrAll">应用评价</button>
+        <button class="btn" id="btnStatAll">应用技术值</button>
+        <button class="btn primary" id="btnPreset">一键满配（评价130 / 技术99）</button>
+      </div>
+      <div class="note"><b>技术数值</b>同时写当前参数与成长基准，避免被引擎按成长重算回去。门将额外含 5 项门将属性，非门将不动门将属性，防止“后卫能扑救”的判定异常。</div>
+    </div>
+
+    <!-- 球员 -->
+    <div class="card">
+      <div class="card-h"><h3>🧍 球员列表</h3><span class="tip" id="playerCount"/></div>
+      <div style="display:flex;gap:8px;margin:10px 0 4px;flex-wrap:wrap">
+        <input type="search" id="searchPlayer" placeholder="搜索号码 / 中文名 / 英文名 / 备注" style="flex:1;min-width:140px"/>
+        <select id="nameLang" title="阵容名字显示方式" style="width:92px;background:var(--bg2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:0 8px;font-size:12px">
+          <option value="cn">中文名</option>
+          <option value="both">中英对照</option>
+          <option value="en">英文名</option>
+        </select>
+        <button class="btn small" id="btnRefreshSquad" type="button">重新读取阵容</button>
+        <button class="btn small" id="btnBulkName" type="button">批量备注</button>
+      </div>
+      <div id="bulkBox" class="hidden" style="margin:8px 0 12px">
+        <div class="field"><label>每行一个名字，按球衣号从小到大自动对应</label>
+          <textarea id="bulkArea" rows="6" placeholder="例如：&#10;奥布拉克&#10;希门尼斯&#10;德保罗" style="background:var(--bg2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px;font-size:12.5px;resize:vertical"/>
+        <div class="hint">每行一个名字，按球衣号从小到大依次写入备注（仅本机显示）。</div></div>
+        <div class="row-actions"><button class="btn primary" id="btnBulkGo" type="button">按顺序写入备注</button>
+          <button class="btn ghost" id="btnBulkClear" type="button">清空全部备注</button></div>
+      </div>
+      <div class="prow head"><span>号码</span><span>球员（名字现读于存档，可加备注）</span><span>评价</span><span>周薪(K)</span><span class="statcell">操作</span></div>
+      <div id="playerList"/>
+      <div class="note"><b>关于名字：</b>73ML 存档本身只给少数球员写了姓名字段，其余球员只有卡牌 ID，名字由游戏客户端卡库显示、不存在于存档里。所以这里做的是<b>实时读取存档中一切姓名字段</b>（改了存档再刷新即可同步），无名字的球员用「号码 + 年龄 + 身高 + 周薪」区分，你也可以用「批量备注」按球衣号顺序粘一份名单，备注只存在本机浏览器、不会写进存档。</div>
+    </div>
+
+    <!-- 技能 -->
+    <div class="card hidden">
+      <div class="card-h"><h3>⚡ 技能 / 特性</h3><span class="tip" id="skillTip">42 种技能，勾选即写入</span></div>
+      <div class="grid3">
+        <div class="field"><label>球员号码</label>
+          <div style="display:flex;gap:8px">
+            <input type="number" id="inSkillNum" min="1" max="99" placeholder="如 7" style="flex:1"/>
+            <button class="btn" id="btnSkillLoad" type="button">载入</button>
+          </div>
+        <div class="hint">先填球衣号，下面才会显示该球员现有技能并可增删。</div></div>
+        <div class="field"><label>全队批量技能</label>
+          <select id="selSkillAll"/>
+        <div class="hint">选择要整队添加的技能包，可叠加；每名球员最多 10 项。</div></div>
+        <div class="field"><label>操作</label>
+          <div style="display:flex;gap:8px">
+            <button class="btn" id="btnSkillAllOn" style="flex:1">全队加上</button>
+            <button class="btn ghost" id="btnSkillAllOff" style="flex:1">全队移除</button>
+          </div>
+        </div>
+      </div>
+      <div id="skillInfo" class="note">先填号码点「载入」，会列出该球员已拥有的技能；勾选/取消即时写入存档。</div>
+      <div id="skillChips" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px;margin:10px 0"/>
+      <div class="row-actions">
+        <button class="btn primary" id="btnSkillPack" type="button">全队补齐常用 6 项</button>
+        <button class="btn ghost" id="btnSkillClear" type="button">清空该球员技能</button>
+      </div>
+      <div class="note">技能是枚举字符串（如 throughPassing 直塞），游戏按 ID 识别，写入不会破坏存档结构。全队补技能会让所有球员手感一致地变强，介意真实性就只给个别人加。</div>
+    </div>
+
+    <!-- 位置适应 -->
+    <div class="card hidden">
+      <div class="card-h"><h3>🧩 位置适应</h3><span class="tip" id="posTip">第二位置，最多 3 个</span></div>
+      <div class="grid3">
+        <div class="field"><label>球员号码</label>
+          <div style="display:flex;gap:8px">
+            <input type="number" id="inPosNum" min="1" max="99" placeholder="如 4" style="flex:1"/>
+            <button class="btn" id="btnPosLoad" type="button">载入</button>
+          </div>
+        <div class="hint">先填球衣号，才能给这名球员加/减第二位置。</div></div>
+        <div class="field"><label>全队批量位置</label>
+          <select id="selPosAll"/>
+        <div class="hint">选择整队统一添加的第二位置（最多 3 个，含主位置不重复）。</div></div>
+        <div class="field"><label>操作</label>
+          <div style="display:flex;gap:8px">
+            <button class="btn" id="btnPosAllOn" style="flex:1">全队加上</button>
+            <button class="btn ghost" id="btnPosAllOff" style="flex:1">全队移除</button>
+          </div>
+        </div>
+      </div>
+      <div id="posInfo" class="note">填号码点「载入」，勾选要增加的位置；再点一次可取消。</div>
+      <div id="posChips" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin:10px 0"/>
+      <div class="note"><span class="warn">未验证项：</span>存档里 <b>additional_position</b> 全是空数组，位置用 <b>GK/CB/LB/RB/DMF/CMF/LMF/RMF/AMF/LWF/RWF/SS/CF</b> 这类字符串（转会市场里同款写法）。写进去结构一定合法，但引擎是否在比赛中采信、以及是否会让球员“万能位”，只能进游戏实测。建议先给 1–2 个人加，导出试档。</div>
+    </div>
+
+    <!-- 青训 -->
+    <div class="card">
+      <div class="card-h"><h3>🌱 青训强化</h3><span class="tip" id="youthCount"/></div>
+      <div class="grid3">
+        <div class="field"><label>潜力(PA)倍率 <span class="unit">×</span></label><input type="number" id="inPaMult" step="0.05" min="0.5" max="3" placeholder="1.0"/><div class="hint">已出货青训的 PA 乘以该倍数，结果封顶 200；1.0 表示不变。</div></div>
+        <div class="field"><label>PA 下限 <span class="unit">低于则抬到</span></label><input type="number" id="inPaMin" step="1" min="0" max="200" placeholder="160"/><div class="hint">PA 低于此值的青训记录统一抬到该值，用作保底。</div></div>
+        <div class="field"><label>青训档位 <span class="unit">T2–T6</span></label>
+          <select id="inTier">
+            <option value="">不修改</option>
+            <option value="0">T2（普通）</option>
+            <option value="1">T3</option>
+            <option value="2">T4（优质）</option>
+            <option value="3">T5</option>
+            <option value="4">T6（顶级）</option>
+          </select>
+        <div class="hint">强制把青训记录的档位标签改成所选档，影响列表显示与后续判断。</div></div>
+        <div class="field"><label>成长空间倍率 <span class="unit">gap0 ×</span></label><input type="number" id="inGapMult" step="0.1" min="1" max="5" placeholder="2.0"/><div class="hint">放大“当前 CA 到 PA 的剩余空间”，年轻球员成长更快（2× 约等于双倍进度）。</div></div>
+        <div class="field"><label>成长阶梯倍率 <span class="unit">ladder ×</span></label><input type="number" id="inLadderMult" step="0.1" min="1" max="5" placeholder="2.0"/><div class="hint">放大成长阶梯系数，改变长期成长曲线陡峭程度。</div></div>
+        <div class="field"><label>教练青训属性 <span class="unit">0–99</span></label><input type="number" id="inCoachYouth" step="1" min="0" max="99" placeholder="99"/><div class="hint">教练青训属性 0–99，影响青训质量；写入时会同步课程起点防止回落。</div></div>
+        <div class="field"><label>强度预设</label>
+          <select id="youthPreset">
+            <option value="">自定义</option>
+            <option value="light">轻度：PA≥160 · T4</option>
+            <option value="strong">强力：PA≥180 · T5</option>
+            <option value="max">满级：PA≥200 · T6</option>
+          </select>
+        <div class="hint">一键填入轻度/强力/满级三套参数，省得逐项填。</div></div>
+        <div class="field"><label>同步写入对应球员</label>
+          <select id="youthWrite">
+            <option value="1">是：写 PA（并保留 CA）</option>
+            <option value="2">是：CA 也拉到 PA</option>
+            <option value="0">否：只改青训记录</option>
+          </select>
+        <div class="hint">是否把新 PA 同步写进对应球员；选“CA 也拉到 PA”会让球员立刻变强。</div></div>
+      </div>
+      <div class="row-actions">
+        <button class="btn primary" id="btnYouth">应用青训强化</button>
+        <button class="btn" id="btnYouthMax">一键青训方案（教练99 + PA190 + 成长2×）</button>
+        <button class="btn" id="btnCoachYouth">只写教练属性</button>
+      </div>
+      <div class="yrow head"><span>青训球员（含存档匹配状态）</span><span>位置</span><span>档位</span><span>PA</span></div>
+      <div id="youthList"/>
+      <div class="note"><span class="warn">关于“出货倍率”：</span>存档没有倍率/概率字段，抽签在“生成池”那一刻就定死了；本季 4 名已出货、其余 358 名已被分给 AI 队，改池子也影响不到你。所以这里只做两件真有效的事：<b>把已出货的人拉起来</b>，以及<b>直接补高潜新人</b>。</div>
+
+      <div style="border-top:1px dashed var(--line);margin:16px 0 12px"/>
+      <div class="card-h" style="margin-bottom:6px"><h3 style="font-size:14px">🎲 青训出卡概率</h3>
+        <label class="sw"><input type="checkbox" id="genOn" checked="checked"/><i/></label>
+      </div>
+      <div class="note" style="margin-bottom:10px">
+        <span class="warn">先说清楚：</span>存档没有概率字段，也改不了引擎的抽签——362 名新人早已分配完（4 名归你、358 名归 AI）。所以这里的百分比<b>不是写进存档</b>，而是交给本工具“按这个比例替你出货”：选“均衡 / 高潜 / 顶级 / 全传奇”预设，或展开五档比例细调；工具按比例生成真实球员，逐张可查、能上场。
+      </div>
+      <div class="note" id="poolStats" style="margin-bottom:10px">载入存档后显示池构成。</div>
+      <div id="genBody">
+        <div class="grid2">
+          <div class="field"><label>出货质量</label>
+            <select id="genPreset">
+              <option value="bal">均衡 · 40/25/20/10/5</option>
+              <option value="high">高潜 · 10/20/30/25/15</option>
+              <option value="top">顶级 · 0/5/15/35/45</option>
+              <option value="legend">全传奇 · 0/0/0/0/100</option>
+            </select>
+            <div class="hint">用预设替代五个百分比输入；想细调选“自定义”后可展开高级比例。</div>
+          </div>
+          <div class="field"><label>本期出货人数 <span class="unit">1–20</span></label><input type="number" id="genN" min="1" max="20" step="1" value="10"/><div class="hint">一次生成多少名青训球员，逐名写入真实球员行。</div></div>
+        </div>
+        <div class="grid2" style="margin-top:10px">
+          <div class="field"><label>起始年龄 <span class="unit">16–21</span></label><input type="number" id="genAge" min="16" max="21" step="1" value="17"/><div class="hint">生成球员的起始年龄，越小 CA 越低但成长空间越大。</div></div>
+          <div class="field"><label>比例细调 <span class="unit">高级</span></label><button class="btn ghost" id="btnGenAdv" type="button" style="width:100%">展开五档比例</button><div class="hint">默认按上面的预设出货；展开后可逐档填写，合计仍须 100%。</div></div>
+        </div>
+        <div id="genAdv" class="hidden" style="margin-top:10px">
+          <div class="grid5">
+            <div class="field"><label>普通 T2</label><input type="number" id="pc0" min="0" max="100" step="1" value="40"/><span class="unit">%</span></div>
+            <div class="field"><label>优秀 T3</label><input type="number" id="pc1" min="0" max="100" step="1" value="25"/><span class="unit">%</span></div>
+            <div class="field"><label>精英 T4</label><input type="number" id="pc2" min="0" max="100" step="1" value="20"/><span class="unit">%</span></div>
+            <div class="field"><label>史诗 T5</label><input type="number" id="pc3" min="0" max="100" step="1" value="10"/><span class="unit">%</span></div>
+            <div class="field"><label>传奇 T6</label><input type="number" id="pc4" min="0" max="100" step="1" value="5"/><span class="unit">%</span></div>
+          </div>
+        </div>
+        <div class="grid2" style="margin-top:10px">
+          <div class="field"><label>指定姓名 <span class="unit">可选</span></label><input type="text" id="genName" placeholder="留空=用游戏内真实姓名；多人用逗号分隔" maxlength="80"/><div class="hint">写名字只改显示名；头像和模型来自真实卡号，不能凭空指定。</div></div>
+          <div class="field"><label>最低 PA <span class="unit">0–200</span></label><input type="number" id="genPaMin" min="0" max="200" step="1" value="150"/><div class="hint">只从真实青训里挑 PA 达标的人；设为 0 表示不限。</div></div>
+        </div>
+        <div class="note" style="margin-top:8px">
+          <label class="sw" style="display:inline-flex;vertical-align:middle;margin-right:8px"><input type="checkbox" id="genHighPa" checked="checked"/><i/></label>
+          优先高 PA（按 PA 从高到低取人，等同把本期出货质量拉满；不保证引擎原生抽签概率）
+        </div>
+        <div class="note" id="probPreview" style="margin-top:8px"/>
+        <div class="row-actions">
+          <button class="btn primary" id="btnGenYouth">按此概率出货</button>
+          <button class="btn" id="btnGenUndo">撤销本次出货</button>
+          <button class="btn" id="btnPurgeFake">清理自造假卡</button>
+        </div>
+        <div class="note" id="genMsg"/>
+      </div>
+      <div class="note"><span class="warn">怎么用：</span>先在上面的“应用青训强化”把本季已出的 4 张卡拉起来；再按这里的比例补人。生成的每张卡都有真实 CA/PA、合同、年龄、号码，立刻能在阵容里查到。</div>
+    </div>
+
+    <!-- 指定球员入队 -->
+    <div class="card" id="wantCard">
+      <div class="card-h"><h3>🎯 指定球员入队</h3><span class="tip">PESDB 全库 26,614 名球员 · 42,539 张卡 · 430 特殊卡</span></div>
+      <div class="field"><label>球员姓名 / 标准卡 ID <span class="unit">逗号、空格或换行分隔</span></label>
+        <textarea id="wantIds" rows="3" placeholder="例：凯恩, 萨卡, 132933, 89136418985332（支持英文名 / 中文名 / 标准卡 ID / 15 位特殊卡号）" style="width:100%;resize:vertical"/>
+        <div class="hint">支持 <b>中文名 / 英文名 / pesdb 链接 / 卡号</b> 自动匹配 ID：中文名与英文全名都可直接输入（如“Lamine Yamal”“梅西”）；找不到时做包含与近似匹配。预览是卡库原资料，入队统一按 17 岁，位置 / 身高按卡库写入。卡面、模型和最终 OVR 由游戏卡决定；入队后自动检测归属，冲突会弹窗并撤回。<br/><span class="warn">高级卡：</span>随机池可选 OVR≥85 / ≥88 / 潜力≥90，能提高工具出货里高级卡的占比；游戏内部青训 RNG 不受工具控制。</div>
+        <div class="note" id="wantPreview"/>
+        <div class="card" id="wantCardPicker" style="margin-top:10px;background:var(--bg2)">
+          <div class="card-h"><h3>🃏 卡面自由选择</h3><span class="tip" id="wantCardCount">读取输入球员全部卡面</span></div>
+          <div id="wantCardPickerBody" class="note" style="margin-top:0">输入球员后，这里会列出他/她的所有卡；选哪张就投放哪张。</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px">
+            <button class="btn" id="btnWantCardImages" type="button">🖼 点击显示全部真实卡面图源</button>
+            <span class="tip" id="wantImgCount"/><span style="color:#8fa0b6;font-size:12px">真实卡面图源需联网加载；加载失败会明确标注，不拿相似图冒充。</span>
+          </div>
+          <div id="wantCardGallery" class="want-gallery" style="display:none"/>
+        </div>
+        <div class="grid2" style="margin-top:10px">
+          <div class="field"><label>本频道：直接入队 <span class="unit">占 30 人名额</span></label>
+            <div class="note" style="margin-top:0">此频道只写入阵容，不提供自由球员模式。要设置自由球员，请用下方独立的 <b>“自由球员频道”</b>，两边互不影响。</div>
+          </div>
+          <div class="field"><label>卡型</label>
+            <select id="wantCardType">
+              <option value="auto">自动（标准卡优先，保证游戏内可见）</option>
+              <option value="special">优先特殊卡（需客户端有该卡资源）</option>
+              <option value="standard">只用标准卡</option>
+            </select>
+            <div class="hint">输入 15 位卡号会自动走特殊卡；特殊卡自带真实卡面，但只有库内 961 人有位置/国籍资料。</div>
+          </div>
+        </div>
+        <div class="note" id="wantModeHint"/>
+      </div>
+      <div class="row-actions">
+        <select class="btn" id="wantQuality" title="随机池质量" style="max-width:180px">
+          <option value="star">随机：PESDB 全库</option>
+          <option value="high">随机：OVR ≥ 85</option>
+          <option value="top">随机：OVR ≥ 88</option>
+          <option value="pot">随机：潜力 ≥ 90</option>
+        </select>
+        <button class="btn" id="btnWantRandom">随机球星</button>
+        <label style="display:flex;gap:6px;align-items:flex-start;margin:10px 0;font-size:12px;color:#8fa0b6;line-height:1.6"><input type="checkbox" id="allowCrossTeam" style="margin-top:2px"/> <span>允许强制转入“已注册在其他球队”的球员（<b style="color:#ffb648">高风险</b>：游戏里他的注册、赛程、评分仍挂在原队，进比赛可能报“切换到大师联赛存档失败”。建议先在游戏内转会窗口签下，或改用自由球员频道）</span></label>
+        <button class="btn primary" id="btnWantYouth">按名单入队</button>
+        <button class="btn" id="btnWantDemo">填入你给的 13 个 ID</button>
+      </div>
+      <div class="note" id="wantAudit"/>
+      <div class="note" id="wantMsg"/>
+    </div>
+
+    <!-- 自由球员独立频道 -->
+    <div class="card" id="freeCard">
+      <div class="card-h"><h3>🆓 自由球员频道</h3><span class="tip">独立写入 · 不占阵容名额</span></div>
+      <div class="note" style="margin-top:0">
+        和上面的“指定球员入队”完全分开：这里不生成阵容球员、不占 30 人名额，只写本联赛自由池。
+        写法对齐 <b>73ML 导入</b>：<b>club = 0、status = free</b>，<b>last 必须是真实球队编号</b>（写 0 游戏会把记录过滤掉）。
+        生成存档后进游戏 → 转会市场 → 搜名字签约。
+      </div>
+
+      <div class="field"><label>搜索卡库 <span class="unit">中文名 / 英文名 / 卡号</span></label>
+        <input id="freeQuery" type="search" placeholder="例：齐达内 / Zidane / 89136418985304 / pesdb 链接" autocomplete="off" style="width:100%"/>
+        <div class="hint">PESDB 全库 26,614 名球员 / 42,539 张卡；已逐卡 API 校验 31,440 张，11,099 张旧卡标“未校验”；支持直接粘贴 <b>pesdb.net 球员链接</b> 或 15 位卡号，自动按低 18 位查本地库。点结果右侧“加入”。</div>
+      </div>
+      <div id="freeResults" class="note" style="max-height:250px;overflow:auto">输入名字或卡号开始搜索。</div>
+
+      <div class="card-h" style="margin:14px 0 4px"><h3 style="font-size:13px">已选 <span id="freeCount">0</span> 人</h3>
+        <button class="btn small ghost" id="btnFreeClear" type="button">清空</button>
+      </div>
+      <div id="freeSelected" class="note">还没有选择球员。</div>
+
+      <div class="grid2" style="margin-top:10px">
+        <div class="field"><label>年龄 <span class="unit">默认 18 岁</span></label>
+          <select id="freeAge"/>
+          <div class="hint">选“不改”则保留原卡年龄；新建记录不写生日。</div>
+        </div>
+        <div class="field"><label>初始能力 CA <span class="unit">0–200</span></label>
+          <select id="freeCa">
+            <option value="0">按卡原值（默认）</option>
+            <option value="120">CA 120</option><option value="130">CA 130</option>
+            <option value="140">CA 140</option><option value="150">CA 150</option>
+            <option value="160">CA 160</option><option value="170">CA 170</option>
+            <option value="180">CA 180</option><option value="190">CA 190</option>
+            <option value="200">CA 200（满值）</option>
+          </select>
+          <div class="hint">按卡原值 = 总评 × 1.62，封顶 200。</div>
+        </div>
+      </div>
+      <div class="grid2" style="margin-top:10px">
+        <div class="field"><label>工资 <span class="unit">万</span></label>
+          <select id="freeWage">
+            <option value="def">按总评折算（默认）</option>
+            <option value="cheap">便宜些（总评×1.2）</option>
+            <option value="v10">固定 10 万</option>
+            <option value="v5">固定 5 万</option>
+            <option value="v2">固定 2 万</option>
+            <option value="custom">自定义…</option>
+          </select>
+          <input id="freeWageVal" type="number" min="1" step="1" placeholder="填数字" style="width:100%;margin-top:6px;display:none"/>
+        </div>
+        <div class="field"><label>潜力处理</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;padding:8px 0">
+            <input type="checkbox" id="freePa200" checked="checked"/> 潜力填 200（游戏显示上限）
+          </label>
+          <div class="hint">不勾则 PA = CA + 25，最高 200。</div>
+        </div>
+      </div>
+
+      <div class="note" id="freeHint">默认按总评×2.5 折算工资；总评 95 约 22 万。</div>
+      <div class="row-actions">
+        <button class="btn primary" id="btnFreeImport" type="button">导入为自由球员并生成存档</button>
+        <button class="btn ghost" id="btnFreeExportOnly" type="button">只写入，稍后统一导出</button>
+      </div>
+      <div class="note" id="freeMsg"/>
+    </div>
+
+    <!-- 教练 -->
+    <div class="card">
+      <div class="card-h"><h3>🎓 教练属性</h3><span class="tip">四项 0–99，影响训练 / 谈判 / 青训质量</span></div>
+      <div class="grid4">
+        <div class="field"><label>执教</label><input type="number" id="inCoachCoaching" step="1" min="0" max="99"/><div class="hint">执教 0–99，影响训练效率与战术执行。</div></div>
+        <div class="field"><label>谈判</label><input type="number" id="inCoachNeg" step="1" min="0" max="99"/><div class="hint">谈判 0–99，影响转会砍价与续约谈薪的成功率。</div></div>
+        <div class="field"><label>青训</label><input type="number" id="inCoachYouth2" step="1" min="0" max="99"/><div class="hint">青训 0–99，影响青训球员的产出质量。</div></div>
+        <div class="field"><label>管理</label><input type="number" id="inCoachMgmt" step="1" min="0" max="99"/><div class="hint">管理 0–99，影响体能恢复、伤病与更衣室状态。</div></div>
+      </div>
+      <div class="note" style="margin-bottom:8px"><b>可覆盖风险：</b>教练属性由“课程”累计而来（存档里的 <b>courses / course.from+gain</b>）。写 99 后，正在进行的课程结束时会把属性按 from+gain 重算一次，可能掉回 76–80。点「四项全满 99」会同时把进行中课程的起点改成 99、剩余加成截到上限，避免课程结束被拉回。</div>
+      <div class="row-actions">
+        <button class="btn" id="btnCoachAll">写入四项</button>
+        <button class="btn primary" id="btnCoachMax">四项全满 99（防回退）</button>
+        <button class="btn" id="btnCoachFix" type="button">同步课程防回退</button>
+      </div>
+    </div>
+
+    <!-- 赛季 -->
+    <div class="card">
+      <div class="card-h"><h3>⏱ 赛季进度</h3><span class="tip" id="seasonTip"/></div>
+      <div class="grid2">
+        <div class="field"><label>当前轮次 <span class="unit">1 – 总轮次</span></label><input type="number" id="inRound" step="1" min="1" max="38"/><div class="hint">把赛季进度指针改到第几轮，只改指针、不补赛果，慎用。</div></div>
+        <div class="field"><label>操作</label>
+          <div style="display:flex;gap:8px">
+            <button class="btn" id="btnRound" style="flex:1">推进到该轮</button>
+            <button class="btn" id="btnRoundNext" style="flex:1">+1 轮</button>
+          </div>
+        </div>
+      </div>
+      <div class="note"><span class="warn">注意：</span>这里只改“推进指针”（summary.round 与 my_league_state 的 fixture），<b>不会补算被跳过轮次的赛果与积分</b>。跨多轮推进会与积分榜、射手榜脱节；建议只做小幅推进或修复轮次错位，改前先备份。</div>
+    </div>
+
+    <!-- 转会市场 -->
+    <div class="card">
+      <div class="card-h"><h3>🔄 转会市场</h3><span class="tip" id="marketTip"/></div>
+      <div class="grid2">
+        <div class="field"><label>报价有效期顺延 <span class="unit">天</span></label><input type="number" id="inExtend" step="1" min="1" max="365" placeholder="7"/><div class="hint">把进行中的转会报价有效期往后顺延指定天数。</div></div>
+        <div class="field"><label>操作</label>
+          <div style="display:flex;gap:8px">
+            <button class="btn" id="btnExtend" style="flex:1">顺延报价</button>
+            <button class="btn" id="btnMarketClear" style="flex:1">清空报价刷新</button>
+          </div>
+        </div>
+      </div>
+      <div class="note">“清空报价刷新”只清掉仍在进行中的报价与谈判（已成交/已撤回的历史记录保留），下次进转会界面由引擎重新生成候选。谈判中的交易会一起消失，别在谈价时用。</div>
+    </div>
+
+    <!-- 合同 -->
+    <div class="card">
+      <div class="card-h"><h3>📝 合同年限</h3><span class="tip" id="contractTip"/></div>
+      <div class="grid3">
+        <div class="field"><label>续到赛季 <span class="unit">S 数字，如 5</span></label><input type="number" id="inContractSeason" step="1" min="1" max="30"/><div class="hint">把全队合同统一续到第 S 赛季（填 5 = S5 到期）。</div></div>
+        <div class="field"><label>单人：球员号码</label><input type="number" id="inContractNum" step="1" min="1" max="99" placeholder="如 7"/><div class="hint">只给某一名球员续约时，填他的球衣号。</div></div>
+        <div class="field"><label>操作</label>
+          <div style="display:flex;gap:8px">
+            <button class="btn" id="btnContractAll" style="flex:1">全队续约</button>
+            <button class="btn" id="btnContractOne" style="flex:1">只改该球员</button>
+          </div>
+        </div>
+      </div>
+      <div class="row-actions"><button class="btn" id="btnContractPlus">全队 +2 季</button></div>
+      <div class="note" id="contractList"/>
+    </div>
+
+    <!-- CSV 批量 -->
+    <div class="card">
+      <div class="card-h"><h3>📄 CSV 批量修改</h3><span class="tip">导出 → 改表 → 导回</span></div>
+      <div class="row-actions">
+        <button class="btn" id="btnCsvOut" type="button">导出阵容 CSV</button>
+        <button class="btn" id="btnCsvIn" type="button">导入 CSV</button>
+        <button class="btn ghost" id="btnAddCheck" type="button">校验阵容</button>
+      </div>
+      <div id="csvBox" class="hidden" style="margin-top:8px">
+        <div class="field"><label>CSV 内容：号码,名字,评价,周薪,合同,CA,PA,年龄（首行可为表头）</label>
+          <textarea id="csvArea" rows="5" style="background:var(--bg2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px;font-size:12px;font-family:ui-monospace,Menlo,monospace;resize:vertical"/>
+        <div class="hint">CSV 列：号码,名字,评价,周薪,合同,CA,PA,年龄；首行可为表头。</div></div>
+        <div class="row-actions"><button class="btn primary" id="btnCsvApply" type="button">应用 CSV</button></div>
+      </div>
+      <div id="validateBox" style="margin-top:10px"/>
+      <div class="note">CSV 按<b>号码</b>匹配到队内球员，只改表里给出的列；改完导回后点「校验阵容」，确认人数、号码、薪资没有冲突。</div>
+    </div>
+
+    <!-- 号码管理 -->
+    <div class="card">
+      <div class="card-h"><h3>🔢 球衣号码</h3><span class="tip" id="numberTip"/></div>
+      <div class="row-actions">
+        <button class="btn" id="btnRenumber" type="button">按现有顺序重排 1–N</button>
+        <button class="btn" id="btnFixDup" type="button">修复重复号码</button>
+        <button class="btn ghost" id="btnNumberCheck" type="button">检查号码</button>
+      </div>
+      <div class="note" id="numberBox">重排会把全队号码压成 1、2、3…（原顺序保留），修复重复号码只给撞号的人补最小空号，其余人不动。号码同时写入阵容槽与球员数据，两处不一致会导致游戏里显示错乱。</div>
+    </div>
+
+    <!-- CA/PA 年龄 -->
+    <div class="card">
+      <div class="card-h"><h3>🎯 能力上限与年龄</h3><span class="tip">让改过的数值经得起引擎按成长重算</span></div>
+      <div class="grid4">
+        <div class="field"><label>CA 下限</label><input type="number" id="inCaMin" step="1" min="0" max="200" placeholder="如 130"/><div class="hint">CA 下限：当前能力低于此值的球员统一抬到该值。</div></div>
+        <div class="field"><label>PA 下限</label><input type="number" id="inPaMin2" step="1" min="0" max="200" placeholder="如 160"/><div class="hint">PA 下限：潜力上限低于此值的球员统一抬到该值。</div></div>
+        <div class="field"><label>年龄上限</label><input type="number" id="inAgeMax" step="1" min="15" max="45" placeholder="如 27"/><div class="hint">年龄超过该值的球员统一降到该上限（防止老将太多）。</div></div>
+        <div class="field"><label>统一年龄</label><input type="number" id="inAgeSet" step="1" min="15" max="45" placeholder="如 18"/><div class="hint">所有球员年龄统一改成该值。</div></div>
+        <div class="field"><label>年轻球员上限年龄</label><input type="number" id="inYoungAge" step="1" min="15" max="30" value="19"/><div class="hint">“年轻球员”的年龄上限，一键强化时只处理不超过该岁的人。</div></div>
+      </div>
+      <div class="row-actions">
+        <button class="btn primary" id="btnCaPa">应用能力上限</button>
+        <button class="btn" id="btnCaFollowOvr">CA 追平评价</button>
+        <button class="btn" id="btnAgeMax">按上限降龄</button>
+        <button class="btn" id="btnAgeSet">统一年龄</button>
+        <button class="btn" id="btnCaYoung">按年龄强化年轻球员</button>
+      </div>
+      <div class="note">CA 是当前能力、PA 是上限，评价(OVR)由参数算出。只改 OVR 而 CA/PA 落后时，读档后可能被成长逻辑拉回——把 CA/PA 一起抬上去，数值才稳。年龄写的是 <b>parameters[46]</b>，属展示与成长参考字段，不保证影响合同与退役判定。</div>
+    </div>
+
+    <!-- 有效性清单 -->
+    <div class="card">
+      <div class="card-h"><h3>🧪 有效性清单</h3><span class="tip">哪些是真改、哪些只是写了存档</span></div>
+      <div class="note" style="line-height:1.75">
+        <b style="color:#ff6b6b">❌ 已证伪 / 做不到（已撤掉入口）</b><br/>
+        · 青训“出卡概率”无字段：362 名新人早已分配完（4 名归你、358 名带 club 归 AI），筛池 / 换盐 / 改这 358 人档位都不会动你的抽取<br/>
+        · 位置字符串写法（"CMF"）—— 引擎不认字符串，已改为整数编码<br/><br/>
+        <b style="color:#ffb648">🧪 待你试档确认</b><br/>
+        · <s>位置适应、技能/特性写入</s>：实测无用，已撤掉入口（底层函数保留，不再展示）<br/><br/>
+        <b style="color:#22e6a0">✅ 落盘可回读（引擎侧可能重算，已在各卡片标注）</b><br/>
+        · 转会预算、工资帽、教练现金；周薪 / 评价 / 技术值；合同、CA/PA、年龄；教练四项；已出货青训的档位/PA/成长；号码<br/>
+        · 青训保底直造：真实球员行 + CA/PA + 合同 + 年龄，进阵容即可用（不依赖引擎）<br/><br/>
+        <b style="color:#22e6a0">✅ 特殊卡导入 / 独立自由球员频道（对齐 73ML 导入）</b><br/>
+        · 961 张特殊卡（含传奇）带真实 15 位卡号；入队请用“指定球员入队”，自由球员请用独立的 6 号频道<br/>
+        · 自由球员写法：club=0、status=free、last 写真实球队编号；不占阵容名额、不生成球员行<br/>
+        · 要转出他队球员时会同步扣减原队人数；本队球员会从阵容移除后再进自由池<br/><br/>
+        <b style="color:#22e6a0">✅ 新增：卡面选择宫格（官方真实卡面）</b><br/>
+        · 输入球员名 → 点「显示全部真实卡面图源」→ 大卡面 + 名字 + 能力总和 + 卡型 + 卡包日期，点图即选中该卡<br/>
+        · 全库 42,539 张卡中 31,375 张有官方图源（eFootballToolkit 23,322 + PESDB 11,400，去重后 31,375）；抽检 API 12/12、PESDB 24/24 图的 OVR / 位置 / 姓名与卡库完全一致<br/>
+        · 11,164 张查不到官方图源：有些卡号在 PESDB 图目录里能下到文件，但核对后发现是<b>同号不同版本</b>（例：8563872 卡库 CF75，图却是 GK54；156310 CF72 图是 CB67），按“相似冒充”处理，一律不显示；加载失败的图自动隐藏，不占位、不糊弄<br/>
+        <b style="color:#22e6a0">✅ 新增：出卡概率（按 PA 分档写入）</b><br/>
+        · 引擎按候选人 PA 分档，358 条 AI 青训结果反推出阈值，与真实出货档位 100% 吻合；改 PA = 改池子档位结构<br/><br/>
+        <b style="color:#8fa0b6">🔒 只读，不提供写入</b><br/>
+        · 球员风格 play_style：存档里是两位未知编码（如 [11,0]），没有名称表；硬写等于乱改，所以不做输入框，避免又一个“改了没用”
+      </div>
+    </div>
+
+    <!-- 体检 -->
+    <div class="card">
+      <div class="card-h"><h3>🩺 存档体检</h3><span class="tip">写入是否真的落到存档里</span></div>
+      <div id="healthBox" class="overview"/>
+      <div class="row-actions"><button class="btn" id="btnHealth">重新体检</button><button class="btn ghost" id="btnDiff">查看改动对比</button><button class="btn primary" id="btnRunTests">跑全部功能自检</button></div>
+      <div id="testBox" class="hidden" style="margin-top:10px"/>
+      <div class="note" id="diffBox">点击「查看改动对比」，会列出本次相对载入时的每一处字段变化，用于确认没有“只改了界面、没改存档”的虚假修改。</div>
+    </div>
+
+    <!-- 备份 -->
+    <div class="card">
+      <div class="card-h"><h3>💾 本机备份</h3><span class="tip" id="bkTip">存在浏览器里，不联网</span></div>
+      <div class="row-actions">
+        <button class="btn primary" id="btnBkNow" type="button">备份当前数据</button>
+        <button class="btn" id="btnBkOrig" type="button">备份原始存档</button>
+        <button class="btn ghost" id="btnBkRefresh" type="button">刷新列表</button>
+      </div>
+      <div id="bkList" class="note">还没有备份。改坏了可以一键回到这里存的版本。</div>
+    </div>
+
+    <!-- 功能总览 -->
+    <div class="card">
+      <div class="card-h"><h3>📋 功能总览</h3><span class="tip">这个修改器现在能做什么</span></div>
+      <div class="note" style="line-height:1.9">
+        <b>① 财务</b>：转会预算、工资帽、教练现金 · <b>② 全队</b>：周薪、评价、14 项技术值<br/>
+        <b>③ 单人</b>：球员列表、搜索、备注名、实时读阵容 · <b>④ 技能/位置</b>：42 种技能、最多 3 个第二位置<br/>
+        <b>⑤ 青训</b>：已出货卡强化（PA/CA/成长）、按 40/25/20/10/5 比例出货 1–20 人<br/>
+        <b>⑥ 教练</b>：执教/谈判/青训/管理，带课程防回退 · <b>⑦ 赛季</b>：轮次指针、转会报价顺延<br/>
+        <b>⑧ 合同/年龄</b>：全队续约到 S 几、CA 下限、PA 下限、年龄上限/统一年龄<br/>
+        <b>⑨ CSV</b>：导出/导回阵容、批量改数值 · <b>⑩ 号码</b>：重排 1..N、查重修复<br/>
+        <b>⑪ 安全</b>：本机备份、放弃修改、改动对比、存档体检、25 项内置自检<br/>
+        <b>⑫ 自由球员</b>：独立频道，搜索卡库多选、年龄/CA/工资/PA，一键写自由池并生成存档
+      </div>
+    </div>
+
+    <!-- 导出 -->
+    <div class="card">
+      <div class="card-h"><h3>📤 导出修改后的存档</h3><span class="tip">输出 gzip 的 .imlsave，格式与原档一致</span></div>
+      <div class="row-actions">
+        <button class="btn primary" id="btnExport">导出并下载</button>
+        <button class="btn hidden" id="btnShare">分享/发送文件</button>
+        <button class="btn ghost" id="btnReset">放弃修改，恢复原始数据</button>
+      </div>
+      <div class="dlbox hidden" id="dlBox"/>
+      <div class="logline" id="log">等待载入存档…</div>
+    </div>
+  </section>
+  <div id="limitMask" class="limitmask hidden" role="dialog" aria-modal="true" aria-labelledby="limitTitle">
+    <div class="limitbox">
+      <h3 id="limitTitle">⛔ 超出修改上限</h3>
+      <div id="limitText" class="limitmsg"/>
+      <div class="row-actions" id="limitActs"><button class="btn primary" id="btnLimitClose" type="button">知道了</button></div>
+    </div>
+  </div>
+</main>
+
+<div class="foot">
+  <div class="foot-line"><span class="author"><b>作者：</b>日落ᝰ</span><span class="sep">·</span><span><b>工具版本：</b>v22</span><span class="sep">·</span><span>73ML 存档修改器</span></div>
+  <b>工具版本：</b>v22 · <b>球员库：</b>PESDB eFootball 2027 v6.2.0（2026-12-03 更新，26,614 名球员 / 42,539 张全卡 + 430 张当前特殊卡）· <b>说明：</b>本工具直接读写存档 JSON，不改游戏安装包；存档解析全程本机，只有“真实卡面图源”需联网取图。字段映射基于 73ml-save v1 / schema 6 实测，跨大版本导入仍有坏档风险，务必先备份原档。<br/>
+  <b>单位：</b>转会预算＝百万欧；周薪＝千欧/周；工资帽＝千欧/周；教练现金＝欧元。
+  <div class="foot-actions">
+    <button class="btn small ghost" id="btnDisclaimer" type="button">免责声明</button>
+    <button class="btn small ghost" id="btnQQ" type="button">加入 QQ 群</button>
+    <button class="btn small ghost" id="btnTheme" type="button">界面风格</button>
+  </div>
+  <div class="style-wrap" id="styleWrap">
+    <span>界面风格：</span>
+    <button class="stylebtn on" type="button" data-ui-theme="green">绿茵</button>
+    <button class="stylebtn" type="button" data-ui-theme="tactical">战术板</button>
+    <button class="stylebtn" type="button" data-ui-theme="minimal">极简</button>
+  </div>
+</div>
+
+<button class="qqfab" id="qqFab" type="button" aria-label="加入QQ群">QQ<small>群</small></button>
+
+<div id="disclaimerMask" class="limitmask hidden" role="dialog" aria-modal="true" aria-labelledby="disclaimerTitle">
+  <div class="limitbox info">
+    <h3 id="disclaimerTitle">免责声明 / 使用须知</h3>
+    <div class="notice">
+      <p>本工具是<b>非官方单机存档修改器</b>，仅用于单机大师联赛存档的本地学习与交流，不提供游戏本体、账号、充值、代练或任何商业服务。</p>
+      <p>修改存档存在<b>坏档、闪退、数据异常、线上模式受限或封禁</b>等风险。使用前请务必备份原始存档，并自行承担使用风险。</p>
+      <p>请勿将本工具用于盈利、破坏游戏公平、侵犯他人权益或其他违法用途。游戏及相关版权归 Konami、各俱乐部和球员权利人所有。</p>
+      <p style="color:#8fa0b6">作者：日落ᝰ · 73ML 存档修改器</p>
+      <div style="margin-top:14px;padding:12px;border:1px solid #2b4a3a;border-radius:12px;background:#0d1a14">
+        <div style="font-weight:800;color:#7ee2a8">👥 玩家 QQ 群：1136614140</div>
+        <div style="color:#9fb3c8;font-size:12px;margin-top:5px">反馈问题、获取更新和修改教程；入群请备注「73ML」。</div>
+        <div style="margin-top:8px"><button class="btn primary small" id="btnDisclaimerQQ" type="button">打开 QQ 加群</button> <button class="btn ghost small" id="btnDisclaimerQQCopy" type="button">复制群号</button></div>
+      </div>
+    </div>
+    <div class="row-actions"><button class="btn primary" id="btnDisclaimerClose" type="button">我已阅读</button></div>
+  </div>
+</div>
+
+<div id="qqMask" class="limitmask hidden" role="dialog" aria-modal="true" aria-labelledby="qqTitle">
+  <div class="limitbox info">
+    <h3 id="qqTitle">73ML 玩家 QQ 群</h3>
+    <div class="notice">
+      <p id="qqIntro">加群反馈问题、获取更新和修改教程；入群请备注「73ML」。</p>
+      <p>群号：<span class="qqnum" id="qqNum">1136614140</span></p>
+    </div>
+    <div class="row-actions">
+      <button class="btn ghost" id="btnQQCopy" type="button">复制群号</button>
+      <button class="btn primary" id="btnQQJoin" type="button">打开 QQ 加群</button>
+      <button class="btn ghost" id="btnQQClose" type="button">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="updbar hidden" id="updBanner"><span id="updText">发现新版本</span><button class="btn small primary" id="btnUpd">立即更新</button><button class="btn small ghost" id="btnUpdLater">稍后</button></div>
+<div class="toast" id="toast"/>
+
+
+<script src="./app-2320.js"/></body>
+</html>
