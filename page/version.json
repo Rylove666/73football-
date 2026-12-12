@@ -1,7 +1,7 @@
 {
-  "version": "22.10b",
+  "version": "22.10c",
   "size": 389356,
   "sha256": "f82056643fe6229b9334671298cfa3f499a29435f730ddc0ae124947dcde9674",
-  "note": "版本化 XHTML（绕开 jsDelivr 缓存）",
-  "at": "2026-12-12 18:43:19"
+  "note": "XHTML 加 xmlns（iOS 才能按网页渲染）",
+  "at": "2026-12-12 18:47:08"
 }
