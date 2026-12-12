@@ -433,7 +433,7 @@
   window.__ML73_LITE = true;   // V22 精简版：去掉管理/社区/订阅/代理
   window.__ML73_V141__ = true;
 
-  var VERSION = '22.0';
+  var VERSION = '22.1';
   try { window.__ML73_VER__ = VERSION; } catch (e) { }
   var CHANNEL = 'https://4mnjurrvd0ghe.doubao.link/app/app_17kaz7n2yxu/';
   var MANIFEST = 'manifest.json';
@@ -4283,9 +4283,9 @@
       '@keyframes ml73In{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}' +
       '@keyframes ml73Glow{0%{box-shadow:0 0 0 0 rgba(120,170,255,.45)}70%{box-shadow:0 0 0 14px rgba(120,170,255,0)}100%{box-shadow:0 0 0 0 rgba(120,170,255,0)}}' +
       '@keyframes ml73Marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}' +
-      '@keyframes ml73Splash{0%{opacity:0;transform:scale(.9)}35%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.06)}}' +
+      '@keyframes ml73Splash{0%{opacity:0;transform:scale(.88)}22%{opacity:1;transform:scale(1)}75%{opacity:1;transform:scale(1.01)}100%{opacity:0;transform:scale(1.08)}}' +
       '.ml73-splash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;' +
-      'background:radial-gradient(circle at 50% 40%,#1a2340,#07090f 70%);animation:ml73Splash 1.25s ease forwards;pointer-events:none}' +
+      'background:radial-gradient(circle at 50% 40%,#1a2340,#07090f 70%);animation:ml73Splash 2.8s cubic-bezier(.22,.9,.24,1) forwards;pointer-events:none}' +
       '.ml73-splash b{font-size:42px;letter-spacing:6px;color:#eaf1ff;text-shadow:0 0 22px rgba(110,160,255,.65)}' +
       '.ml73-splash span{margin-top:10px;font-size:12.5px;color:#8fa6c8;letter-spacing:2px}' +
       '.ml73-marquee{position:fixed;left:0;right:0;bottom:0;z-index:9998;overflow:hidden;background:linear-gradient(90deg,rgba(24,30,46,.95),rgba(12,16,26,.95));' +
@@ -4308,7 +4308,7 @@
     d.className = 'ml73-splash';
     d.innerHTML = '<b>73ML</b><span>存档修改器 · 精简版</span>';
     document.body.appendChild(d);
-    setTimeout(function () { try { d.remove(); } catch (e) { } }, 1500);
+    setTimeout(function () { try { d.remove(); } catch (e) { } }, 3200);
   }
 
   /* ---------- 滚动弹幕 ---------- */
@@ -4338,11 +4338,6 @@
       '<div class="ml73-qq"><span>二群</span><b>' + QQ2 + '</b>' +
       '<button class="btn" data-join="2" type="button">加入群聊</button>' +
       '<button class="btn ghost" data-copy="' + QQ2 + '" type="button">复制</button></div>' +
-      '<div class="card-h" style="margin-top:14px"><h3>✉️ 问题反馈</h3><span class="tip">发邮件给我</span></div>' +
-      '<div class="note">点下面的按钮会用邮件 App 打开，收件人已经填好 <b>' + MAIL + '</b>。' +
-      '把问题写清楚（哪一步、什么存档、看到什么），我会逐条回。</div>' +
-      '<div class="row-actions"><button class="btn primary" id="ml73MailBtn" type="button">写邮件反馈</button>' +
-      '<button class="btn ghost" data-copy="' + MAIL + '" type="button">复制邮箱</button></div>' +
       '<div class="ml73-notice">' + NOTICE + '</div>';
     try {
       var hero = $('ml73Hero');
@@ -4367,20 +4362,11 @@
         setTimeout(function () { openUrl('https://qun.qq.com/'); }, 400);
       });
     });
-    $('ml73MailBtn').addEventListener('click', function () {
-      var body = '';
-      try {
-        if (W.mlDiagInfo) body = W.mlDiagInfo();
-      } catch (e) { }
-      if (!body) body = '（在这里写你遇到的问题：哪一步 / 哪个存档 / 看到什么）';
-      var url = 'mailto:' + MAIL + '?subject=' + encodeURIComponent('73ML 问题反馈') + '&body=' + encodeURIComponent(body);
-      openUrl(url);
-    });
   }
 
   /* ---------- 清掉旧卡片（万一旧版本残留） ---------- */
   function cleanup() {
-    ['ml73PolicyCard', 'ml73Comm', 'ml73Fb', 'ml73WebBtn'].forEach(function (id) {
+    ['ml73PolicyCard', 'ml73Comm', 'ml73WebBtn'].forEach(function (id) {
       var el = $(id);
       if (el && el.parentNode) { try { el.parentNode.removeChild(el); } catch (e) { } }
     });
@@ -4403,6 +4389,168 @@
     setTimeout(cleanup, 800);
     setTimeout(cleanup, 2000);
     setTimeout(marquee, 2000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+/* ================= V22：反馈页（邮件版）+ 移除社区副页 ================= */
+(function () {
+  'use strict';
+  var W = window;
+  W.__V22FB = 1;
+  function $(id) { return document.getElementById(id); }
+  function bridge() { try { return W.AndroidBridge || null; } catch (e) { return null; } }
+  function toast(t) {
+    var el = $('ml73Toast');
+    if (!el) { el = document.createElement('div'); el.id = 'ml73Toast'; el.className = 'ml73-toast'; document.body.appendChild(el); }
+    el.textContent = t; el.classList.add('on');
+    clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('on'); }, 2400);
+  }
+  var MAIL = '551567790@qq.com';
+
+  function diag() {
+    var lines = [];
+    try {
+      var b = bridge();
+      if (b) {
+        if (typeof b.getAppInfo === 'function') lines.push('版本：' + b.getAppInfo());
+        if (typeof b.pageVersion === 'function') lines.push('页面补丁：' + (b.pageVersion() || '内置'));
+        if (typeof b.getDeviceCode === 'function') lines.push('设备码：' + b.getDeviceCode());
+      }
+    } catch (e) { }
+    try {
+      var st = W.__73ML__ && W.__73ML__.state;
+      if (st && st.doc) {
+        var s = st.doc.summary || {};
+        lines.push('存档：球队 ' + (s.team || '?') + ' / 赛季 ' + (s.season || '?') + ' / 轮次 ' + (s.round || '?'));
+        lines.push('球员数：' + (((st.doc.tables || {}).gameplayers || {}).rows || []).length);
+      } else {
+        lines.push('存档：未载入');
+      }
+    } catch (e) { }
+    try { lines.push('页面：' + location.href); } catch (e) { }
+    try { lines.push('UA：' + navigator.userAgent); } catch (e) { }
+    try { lines.push('时间：' + new Date().toLocaleString()); } catch (e) { }
+    return lines.join('\n');
+  }
+  W.mlDiagInfo = diag;
+
+  function sendMail(type, text) {
+    var body = '【问题类型】' + type + '\n\n【问题描述】\n' + (text || '') + '\n\n【环境信息】\n' + diag();
+    var url = 'mailto:' + MAIL + '?subject=' + encodeURIComponent('73ML 反馈 - ' + type) + '&body=' + encodeURIComponent(body);
+    // mailto: 必须交给系统邮件 App，不能塞进 WebView（否则 ERR_UNKNOWN_URL_SCHEME）
+    var b = bridge();
+    if (b && typeof b.openExternal === 'function') { try { b.openExternal(url); return; } catch (e) { } }
+    if (b && typeof b.openInApp === 'function') { try { b.openInApp(url); return; } catch (e) { } }
+    try { W.location.href = url; } catch (e) { toast('没有可用的邮件应用，请复制内容发到 ' + MAIL); }
+  }
+
+  function buildFbPage() {
+    if ($('ml73Fb') || $('ml73Comm')) {
+      // 社区页已被精简掉时补一个占位，避免旧代码空指针
+    }
+    if (!$('ml73Comm')) {
+      var stub = document.createElement('div');
+      stub.id = 'ml73Comm';
+      stub.style.display = 'none';
+      document.body.appendChild(stub);
+    }
+    if ($('ml73Fb')) { W.__ml73FbReady = true; return; }
+
+    var page = document.createElement('div');
+    page.id = 'ml73Fb';
+    page.className = 'ml73-subpage';
+    page.style.display = 'none';
+    page.innerHTML =
+      '<div class="card"><div class="card-h"><h3>✉️ 问题反馈</h3><span class="tip">直接发到作者的邮箱</span></div>' +
+      '<div class="note">选类型、写清楚问题，点「发送邮件」会打开邮件 App，收件人和内容都已填好。' +
+      '收件人：<b>' + MAIL + '</b></div>' +
+      '<div class="field" style="margin-top:12px"><label>问题类型</label>' +
+      '<select id="ml73FbType">' +
+      '<option value="功能异常">功能异常</option>' +
+      '<option value="存档问题">存档问题（打不开 / 数据不对）</option>' +
+      '<option value="闪退卡死">闪退 / 卡死</option>' +
+      '<option value="功能建议">功能建议</option>' +
+      '<option value="其他">其他</option></select></div>' +
+      '<div class="field"><label>问题描述 <span class="unit">越具体越好</span></label>' +
+      '<textarea id="ml73FbText" rows="5" placeholder="哪一步出的问题？点了什么按钮？用的哪个存档？看到什么现象？"></textarea></div>' +
+      '<div class="row-actions"><button class="btn primary" id="ml73FbSend" type="button">发送邮件</button>' +
+      '<button class="btn" id="ml73FbCopy" type="button">复制内容</button>' +
+      '<button class="btn ghost" id="ml73FbDiagBtn" type="button">刷新诊断信息</button></div>' +
+      '<div class="note" style="margin-top:10px">自动附带的诊断信息（不含任何个人隐私）：</div>' +
+      '<pre id="v20FbDiag" style="display:none"></pre>' +
+      '<pre id="ml73FbDiag" style="max-height:180px;overflow:auto;font-size:11px;white-space:pre-wrap;word-break:break-all;opacity:.85">—</pre>' +
+      '</div>';
+    document.body.appendChild(page);
+
+    function refreshDiag() {
+      try { $('ml73FbDiag').textContent = diag(); } catch (e) { $('ml73FbDiag').textContent = '收集失败'; }
+    }
+    refreshDiag();
+
+    $('ml73FbSend').addEventListener('click', function () {
+      var text = String($('ml73FbText').value || '').trim();
+      if (!text) { toast('先写一下问题描述'); return; }
+      sendMail($('ml73FbType').value, text);
+      toast('已打开邮件 App');
+    });
+    $('ml73FbCopy').addEventListener('click', function () {
+      var text = String($('ml73FbText').value || '').trim();
+      var all = '【问题类型】' + $('ml73FbType').value + '\n\n【问题描述】\n' + text + '\n\n【环境信息】\n' + diag();
+      var b = bridge();
+      if (b && typeof b.copyText === 'function') { try { b.copyText(all); toast('已复制，粘贴到邮件里发给 ' + MAIL); return; } catch (e) { } }
+      toast('复制失败');
+    });
+    $('ml73FbDiagBtn').addEventListener('click', refreshDiag);
+    W.__ml73FbReady = true;
+  }
+
+  function fixTabs() {
+    var nav = $('ml73Tabs');
+    if (!nav) return;
+    // 去重：多余的「反馈」按钮只留一个
+    var fbs = [].filter.call(nav.querySelectorAll('button'), function (x) { return x.getAttribute('data-t') === 'fb'; });
+    fbs.slice(1).forEach(function (x) { try { x.remove(); } catch (e) { } });
+    // 删掉「社区」副页入口
+    [].forEach.call(nav.querySelectorAll('button'), function (b) {
+      if (b.getAttribute('data-t') === 'comm') { try { b.remove(); } catch (e) { } }
+    });
+    if (!$('v22TabFb')) {
+      var b2 = nav.querySelector('button[data-t="fb"]');
+      if (!b2) {
+        b2 = document.createElement('button');
+        b2.type = 'button';
+        b2.setAttribute('data-t', 'fb');
+        b2.textContent = '反馈';
+        nav.appendChild(b2);
+      }
+      b2.id = 'v22TabFb';
+    }
+    if (nav.dataset.v22bound === '1') return;
+    nav.dataset.v22bound = '1';
+    nav.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button') : null;
+      if (!b) return;
+      var t = b.getAttribute('data-t');
+      var main = document.querySelector('main') || document.body;
+      var fb = $('ml73Fb');
+      if (t === 'fb' && fb) {
+        if (main) main.style.display = 'none';
+        fb.style.display = '';
+        try { $('ml73FbDiag').textContent = diag(); } catch (err) { }
+      } else if (fb) {
+        fb.style.display = 'none';
+        if (main) main.style.display = '';
+      }
+    });
+  }
+
+  function init() {
+    try { buildFbPage(); } catch (e) { W.__ml73FbErr = String((e && e.stack) || e); }
+    try { fixTabs(); } catch (e) { W.__ml73FbErr2 = String((e && e.stack) || e); }
+    setTimeout(function () { try { fixTabs(); } catch (e) { } }, 800);
+    setTimeout(function () { try { fixTabs(); } catch (e) { } }, 2000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
