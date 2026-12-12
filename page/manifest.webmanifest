@@ -2,7 +2,7 @@
   "name": "73ML 存档修改器",
   "short_name": "73ML",
   "description": "73ML 大师联赛存档查看与修改（本机处理，不上传）",
-  "start_url": "./index-2300.xhtml",
+  "start_url": "./index-2310.xhtml",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
@@ -22,5 +22,5 @@
       "purpose": "any maskable"
     }
   ],
-  "id": "./index-2300.xhtml"
+  "id": "./index-2310.xhtml"
 }
