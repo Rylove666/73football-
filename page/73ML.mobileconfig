@@ -38,11 +38,11 @@
 			<key>PayloadVersion</key>
 			<integer>1</integer>
 			<key>URL</key>
-			<string>https://gcore.jsdelivr.net/gh/Rylove666/73football-@4cebbcbee32733b2cb438fc3f3f51289b5e7d27d/page/index-2400.xhtml</string>
+			<string>https://gcore.jsdelivr.net/gh/Rylove666/73football-@b03dc7851c06a10945a0d26749e64bbe58e01a8d/page/index-2530.xhtml</string>
 		</dict>
 	</array>
 	<key>PayloadDescription</key>
-	<string>主屏图标，全屏（v24.0）。仅供学习交流。</string>
+	<string>主屏图标，全屏（v25.3）。仅供学习交流。</string>
 	<key>PayloadDisplayName</key>
 	<string>73ML 主屏应用</string>
 	<key>PayloadIdentifier</key>
