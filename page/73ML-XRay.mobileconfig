@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>FullScreen</key>
+			<true/>
+			<key>Icon</key>
+			<data>
+			iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAABqklE
+			QVR42u3SsQkAIAxFwdQ2ltnWPd3GBSyENBEOXh/IvxgzpWvhBYJD
+			cAgOwSE4BIfgEByCQ3BIcAgOwSE4BIfgEByCQ3AIDgkOwSE4BIfg
+			EByCQ3AIDsEhwSE4BIfgEByCQ3AIDsFRPbyX3oNDcMABBxxwwAEH
+			HHDAAQcccMABBxxwwAEHHIJDcMABBxxwwAEHHHDAAQcccMABBxxw
+			wCE4BAcccMABBxxwwAEHHHDAAQcccMABBxyCQ3DAAQcccMABBxxw
+			wAEHHHDAAQcccMABBxyCw+RwwAEHHHDAAQcccMABBxxwwAEHHHDA
+			ITgEBxxwwAEHHHDAAQcccMABBxxwwAEHHIJDcMABBxxwwAEHHHDA
+			AQcccMABBxxwwAEHHILD5HDAAQcccMABBxxwwAEHHHDAAQcccMAh
+			OAQHHHDAAQcccMABBxxwwAEHHHDAAQccgkNwwAEHHHDAAQcccMAB
+			Bxxw9Mah/sEhOASH4BAcgkNwCA7BITgEhwSH4BAcgkNwCA7BITgE
+			h+CQ4BAcgkNwCA7BITgEh+AQHBIcgkNwCA7BITgEh37rAMgrqht5
+			Go/OAAAAAElFTkSuQmCC
+			</data>
+			<key>IsRemovable</key>
+			<true/>
+			<key>Label</key>
+			<string>73ML X-Ray</string>
+			<key>PayloadDisplayName</key>
+			<string>73ML X-Ray</string>
+			<key>PayloadIdentifier</key>
+			<string>com.ml73.xray.webclip</string>
+			<key>PayloadType</key>
+			<string>com.apple.webClip.managed</string>
+			<key>PayloadUUID</key>
+			<string>B1B2C3D4-1111-4A2B-9C3D-73XR00000001</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>URL</key>
+			<string>https://gcore.jsdelivr.net/gh/Rylove666/73football-@7083a5dd226bd804e4f7355d636d2ca08bec8cba/page/index-2610.xhtml</string>
+		</dict>
+	</array>
+	<key>PayloadDescription</key>
+	<string>透视版主屏图标，全屏（v26.1）。仅供学习交流。</string>
+	<key>PayloadDisplayName</key>
+	<string>73ML X-Ray 主屏应用</string>
+	<key>PayloadIdentifier</key>
+	<string>com.ml73.xray.profile</string>
+	<key>PayloadOrganization</key>
+	<string>73ML</string>
+	<key>PayloadRemovalDisallowed</key>
+	<false/>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>B1B2C3D4-2222-4A2B-9C3D-73XR00000002</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+</dict>
+</plist>
