@@ -38,11 +38,11 @@
 			<key>PayloadVersion</key>
 			<integer>1</integer>
 			<key>URL</key>
-			<string>https://gcore.jsdelivr.net/gh/Rylove666/73football-@8eab9165d86c4a85416be9c1258a7afa9b28da6f/page/index-2670.xhtml</string>
+			<string>https://gcore.jsdelivr.net/gh/Rylove666/73football-@4ecb22fbb65845be4b5657968a5cb8236c5a237b/page/index-2680.xhtml</string>
 		</dict>
 	</array>
 	<key>PayloadDescription</key>
-	<string>透视版主屏图标，全屏（v26.7）。仅供学习交流。</string>
+	<string>透视版主屏图标，全屏（v26.8）。仅供学习交流。</string>
 	<key>PayloadDisplayName</key>
 	<string>73ML X-Ray 主屏应用</string>
 	<key>PayloadIdentifier</key>
